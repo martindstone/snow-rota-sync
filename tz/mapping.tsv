@@ -1,0 +1,633 @@
+servicenow_id	match	pagerduty_zone	servicenow_jan/jul	pagerduty_jan/jul	note
+ACT	alias	Australia/Darwin	+09:30/+09:30	+09:30/+09:30	Java treats ACT as Australia/Darwin
+AET	alias	Australia/Sydney	+11:00/+10:00	+11:00/+10:00	Java treats AET as Australia/Sydney
+AGT	alias	America/Argentina/Buenos_Aires	-03:00/-03:00	-03:00/-03:00	Java treats AGT as America/Argentina/Buenos_Aires
+ART	alias	Africa/Cairo	+02:00/+03:00	+02:00/+03:00	Java treats ART as Africa/Cairo
+AST	same_rules	America/Juneau	-09:00/-08:00	-09:00/-08:00	equivalent: America/Juneau
+Africa/Abidjan	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Africa/Accra	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Africa/Addis_Ababa	link	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Africa/Algiers	native	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	
+Africa/Asmara	link	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Africa/Asmera	link	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Africa/Bamako	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Africa/Bangui	same_rules	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Algiers
+Africa/Banjul	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Africa/Bissau	same_rules	Africa/Monrovia	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Africa/Blantyre	link	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+Africa/Brazzaville	same_rules	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Algiers
+Africa/Bujumbura	link	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+Africa/Cairo	native	Africa/Cairo	+02:00/+03:00	+02:00/+03:00	
+Africa/Casablanca	native	Africa/Casablanca	+01:00/+01:00	+01:00/+01:00	
+Africa/Ceuta	same_rules	Europe/Berlin	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Africa/Conakry	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Africa/Dakar	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Africa/Dar_es_Salaam	link	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Africa/Djibouti	link	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Africa/Douala	same_rules	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Algiers
+Africa/El_Aaiun	same_rules	Africa/Casablanca	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Casablanca
+Africa/Freetown	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Africa/Gaborone	link	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+Africa/Harare	native	Africa/Harare	+02:00/+02:00	+02:00/+02:00	
+Africa/Johannesburg	native	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	
+Africa/Juba	same_rules	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+Africa/Kampala	link	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Africa/Khartoum	same_rules	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+Africa/Kigali	link	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+Africa/Kinshasa	same_rules	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Algiers
+Africa/Lagos	same_rules	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Algiers
+Africa/Libreville	same_rules	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Algiers
+Africa/Lome	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Africa/Luanda	same_rules	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Algiers
+Africa/Lubumbashi	link	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+Africa/Lusaka	link	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+Africa/Malabo	same_rules	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Algiers
+Africa/Maputo	link	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+Africa/Maseru	link	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+Africa/Mbabane	link	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+Africa/Mogadishu	link	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Africa/Monrovia	native	Africa/Monrovia	Z/Z	Z/Z	
+Africa/Nairobi	native	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	
+Africa/Ndjamena	same_rules	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Algiers
+Africa/Niamey	same_rules	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Algiers
+Africa/Nouakchott	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Africa/Ouagadougou	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Africa/Porto-Novo	same_rules	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Algiers
+Africa/Sao_Tome	same_rules	Africa/Monrovia	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Africa/Timbuktu	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Africa/Tripoli	same_rules	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+Africa/Tunis	same_rules	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Algiers
+Africa/Windhoek	same_rules	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+America/Adak	approx_offset	Pacific/Honolulu	-10:00/-09:00	-10:00/-10:00	no PagerDuty zone has these offsets; nearest
+America/Anchorage	same_rules	America/Juneau	-09:00/-08:00	-09:00/-08:00	equivalent: America/Juneau
+America/Anguilla	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Antigua	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Araguaina	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Argentina/Buenos_Aires	native	America/Argentina/Buenos_Aires	-03:00/-03:00	-03:00/-03:00	
+America/Argentina/Catamarca	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Argentina/ComodRivadavia	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Argentina/Cordoba	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Argentina/Jujuy	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Argentina/La_Rioja	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Argentina/Mendoza	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Argentina/Rio_Gallegos	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Argentina/Salta	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Argentina/San_Juan	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Argentina/San_Luis	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Argentina/Tucuman	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Argentina/Ushuaia	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Aruba	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Asuncion	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Atikokan	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+America/Atka	approx_offset	Pacific/Honolulu	-10:00/-09:00	-10:00/-10:00	no PagerDuty zone has these offsets; nearest
+America/Bahia	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Bahia_Banderas	same_rules	America/Mexico_City	-06:00/-06:00	-06:00/-06:00	equivalent: America/Chihuahua, America/Guatemala, America/Mexico_City, America/Monterrey, America/Regina
+America/Barbados	same_rules	America/Caracas	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Belem	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Belize	same_rules	America/Mexico_City	-06:00/-06:00	-06:00/-06:00	equivalent: America/Chihuahua, America/Guatemala, America/Mexico_City, America/Monterrey, America/Regina
+America/Blanc-Sablon	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Boa_Vista	same_rules	America/Caracas	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Bogota	native	America/Bogota	-05:00/-05:00	-05:00/-05:00	
+America/Boise	same_rules	America/Denver	-07:00/-06:00	-07:00/-06:00	equivalent: America/Denver
+America/Buenos_Aires	link	America/Argentina/Buenos_Aires	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Cambridge_Bay	same_rules	America/Denver	-07:00/-06:00	-07:00/-06:00	equivalent: America/Denver
+America/Campo_Grande	same_rules	America/Caracas	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Cancun	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+America/Caracas	native	America/Caracas	-04:00/-04:00	-04:00/-04:00	
+America/Catamarca	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Cayenne	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Cayman	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+America/Chicago	native	America/Chicago	-06:00/-05:00	-06:00/-05:00	
+America/Chihuahua	native	America/Chihuahua	-06:00/-06:00	-06:00/-06:00	
+America/Ciudad_Juarez	same_rules	America/Denver	-07:00/-06:00	-07:00/-06:00	equivalent: America/Denver
+America/Coral_Harbour	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+America/Cordoba	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Costa_Rica	same_rules	America/Mexico_City	-06:00/-06:00	-06:00/-06:00	equivalent: America/Chihuahua, America/Guatemala, America/Mexico_City, America/Monterrey, America/Regina
+America/Coyhaique	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Creston	link	America/Phoenix	-07:00/-07:00	-07:00/-07:00	equivalent: America/Mazatlan, America/Phoenix
+America/Cuiaba	native	America/Cuiaba	-04:00/-04:00	-04:00/-04:00	
+America/Curacao	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Danmarkshavn	same_rules	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+America/Dawson	same_rules	America/Phoenix	-07:00/-07:00	-07:00/-07:00	equivalent: America/Mazatlan, America/Phoenix
+America/Dawson_Creek	same_rules	America/Phoenix	-07:00/-07:00	-07:00/-07:00	equivalent: America/Mazatlan, America/Phoenix
+America/Denver	native	America/Denver	-07:00/-06:00	-07:00/-06:00	
+America/Detroit	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Dominica	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Edmonton	native	America/Edmonton	-07:00/-06:00	-07:00/-06:00	
+America/Eirunepe	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+America/El_Salvador	same_rules	America/Mexico_City	-06:00/-06:00	-06:00/-06:00	equivalent: America/Chihuahua, America/Guatemala, America/Mexico_City, America/Monterrey, America/Regina
+America/Ensenada	link	America/Tijuana	-08:00/-07:00	-08:00/-07:00	equivalent: America/Los_Angeles, America/Tijuana
+America/Fort_Nelson	same_rules	America/Phoenix	-07:00/-07:00	-07:00/-07:00	equivalent: America/Mazatlan, America/Phoenix
+America/Fort_Wayne	link	America/Indiana/Indianapolis	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Fortaleza	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Glace_Bay	same_rules	America/Halifax	-04:00/-03:00	-04:00/-03:00	equivalent: America/Halifax
+America/Godthab	native	America/Godthab	-02:00/-01:00	-02:00/-01:00	
+America/Goose_Bay	same_rules	America/Halifax	-04:00/-03:00	-04:00/-03:00	equivalent: America/Halifax
+America/Grand_Turk	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Grenada	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Guadeloupe	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Guatemala	native	America/Guatemala	-06:00/-06:00	-06:00/-06:00	
+America/Guayaquil	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+America/Guyana	native	America/Guyana	-04:00/-04:00	-04:00/-04:00	
+America/Halifax	native	America/Halifax	-04:00/-03:00	-04:00/-03:00	
+America/Havana	approx_dst_dates	America/New_York	-05:00/-04:00	-05:00/-04:00	same offsets, different DST switch dates
+America/Hermosillo	same_rules	America/Phoenix	-07:00/-07:00	-07:00/-07:00	equivalent: America/Mazatlan, America/Phoenix
+America/Indiana/Indianapolis	native	America/Indiana/Indianapolis	-05:00/-04:00	-05:00/-04:00	
+America/Indiana/Knox	same_rules	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+America/Indiana/Marengo	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Indiana/Petersburg	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Indiana/Tell_City	same_rules	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+America/Indiana/Vevay	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Indiana/Vincennes	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Indiana/Winamac	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Indianapolis	link	America/Indiana/Indianapolis	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Inuvik	native	America/Inuvik	-07:00/-06:00	-07:00/-06:00	
+America/Iqaluit	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Jamaica	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+America/Jujuy	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Juneau	native	America/Juneau	-09:00/-08:00	-09:00/-08:00	
+America/Kentucky/Louisville	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Kentucky/Monticello	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Knox_IN	same_rules	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+America/Kralendijk	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/La_Paz	native	America/La_Paz	-04:00/-04:00	-04:00/-04:00	
+America/Lima	native	America/Lima	-05:00/-05:00	-05:00/-05:00	
+America/Los_Angeles	native	America/Los_Angeles	-08:00/-07:00	-08:00/-07:00	
+America/Louisville	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Lower_Princes	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Maceio	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Managua	same_rules	America/Mexico_City	-06:00/-06:00	-06:00/-06:00	equivalent: America/Chihuahua, America/Guatemala, America/Mexico_City, America/Monterrey, America/Regina
+America/Manaus	same_rules	America/Caracas	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Marigot	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Martinique	same_rules	America/Caracas	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Matamoros	same_rules	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+America/Mazatlan	native	America/Mazatlan	-07:00/-07:00	-07:00/-07:00	
+America/Mendoza	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Menominee	same_rules	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+America/Merida	same_rules	America/Mexico_City	-06:00/-06:00	-06:00/-06:00	equivalent: America/Chihuahua, America/Guatemala, America/Mexico_City, America/Monterrey, America/Regina
+America/Metlakatla	same_rules	America/Juneau	-09:00/-08:00	-09:00/-08:00	equivalent: America/Juneau
+America/Mexico_City	native	America/Mexico_City	-06:00/-06:00	-06:00/-06:00	
+America/Miquelon	approx_offset	America/St_Johns	-03:00/-02:00	-03:30/-02:30	no PagerDuty zone has these offsets; nearest
+America/Moncton	same_rules	America/Halifax	-04:00/-03:00	-04:00/-03:00	equivalent: America/Halifax
+America/Monterrey	native	America/Monterrey	-06:00/-06:00	-06:00/-06:00	
+America/Montevideo	native	America/Montevideo	-03:00/-03:00	-03:00/-03:00	
+America/Montreal	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Montserrat	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Nassau	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/New_York	native	America/New_York	-05:00/-04:00	-05:00/-04:00	
+America/Nipigon	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Nome	same_rules	America/Juneau	-09:00/-08:00	-09:00/-08:00	equivalent: America/Juneau
+America/Noronha	same_rules	Atlantic/South_Georgia	-02:00/-02:00	-02:00/-02:00	equivalent: Atlantic/South_Georgia
+America/North_Dakota/Beulah	same_rules	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+America/North_Dakota/Center	same_rules	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+America/North_Dakota/New_Salem	same_rules	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+America/Nuuk	link	America/Godthab	-02:00/-01:00	-02:00/-01:00	equivalent: America/Godthab
+America/Ojinaga	same_rules	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+America/Panama	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+America/Pangnirtung	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Paramaribo	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Phoenix	native	America/Phoenix	-07:00/-07:00	-07:00/-07:00	
+America/Port-au-Prince	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Port_of_Spain	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Porto_Acre	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+America/Porto_Velho	same_rules	America/Caracas	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Puerto_Rico	native	America/Puerto_Rico	-04:00/-04:00	-04:00/-04:00	
+America/Punta_Arenas	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Rainy_River	link	America/Winnipeg	-06:00/-05:00	-06:00/-05:00	equivalent: America/Winnipeg
+America/Rankin_Inlet	same_rules	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+America/Recife	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Regina	native	America/Regina	-06:00/-06:00	-06:00/-06:00	
+America/Resolute	same_rules	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+America/Rio_Branco	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+America/Rosario	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Santa_Isabel	link	America/Tijuana	-08:00/-07:00	-08:00/-07:00	equivalent: America/Los_Angeles, America/Tijuana
+America/Santarem	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+America/Santiago	native	America/Santiago	-03:00/-04:00	-03:00/-04:00	
+America/Santo_Domingo	same_rules	America/Caracas	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Sao_Paulo	native	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	
+America/Scoresbysund	same_rules	America/Godthab	-02:00/-01:00	-02:00/-01:00	equivalent: America/Godthab
+America/Shiprock	link	America/Denver	-07:00/-06:00	-07:00/-06:00	equivalent: America/Denver
+America/Sitka	same_rules	America/Juneau	-09:00/-08:00	-09:00/-08:00	equivalent: America/Juneau
+America/St_Barthelemy	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/St_Johns	native	America/St_Johns	-03:30/-02:30	-03:30/-02:30	
+America/St_Kitts	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/St_Lucia	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/St_Thomas	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/St_Vincent	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Swift_Current	same_rules	America/Mexico_City	-06:00/-06:00	-06:00/-06:00	equivalent: America/Chihuahua, America/Guatemala, America/Mexico_City, America/Monterrey, America/Regina
+America/Tegucigalpa	same_rules	America/Mexico_City	-06:00/-06:00	-06:00/-06:00	equivalent: America/Chihuahua, America/Guatemala, America/Mexico_City, America/Monterrey, America/Regina
+America/Thule	same_rules	America/Halifax	-04:00/-03:00	-04:00/-03:00	equivalent: America/Halifax
+America/Thunder_Bay	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Tijuana	native	America/Tijuana	-08:00/-07:00	-08:00/-07:00	
+America/Toronto	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+America/Tortola	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Vancouver	native	America/Vancouver	-08:00/-07:00	-08:00/-07:00	
+America/Virgin	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+America/Whitehorse	same_rules	America/Phoenix	-07:00/-07:00	-07:00/-07:00	equivalent: America/Mazatlan, America/Phoenix
+America/Winnipeg	native	America/Winnipeg	-06:00/-05:00	-06:00/-05:00	
+America/Yakutat	same_rules	America/Juneau	-09:00/-08:00	-09:00/-08:00	equivalent: America/Juneau
+America/Yellowknife	link	America/Edmonton	-07:00/-06:00	-07:00/-06:00	equivalent: America/Edmonton, America/Inuvik
+Antarctica/Casey	same_rules	Asia/Singapore	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Antarctica/Davis	same_rules	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	equivalent: Asia/Bangkok, Asia/Jakarta, Asia/Krasnoyarsk, Asia/Novosibirsk
+Antarctica/DumontDUrville	link	Pacific/Port_Moresby	+10:00/+10:00	+10:00/+10:00	equivalent: Asia/Vladivostok, Australia/Brisbane, Pacific/Guam, Pacific/Port_Moresby
+Antarctica/Macquarie	same_rules	Australia/Sydney	+11:00/+10:00	+11:00/+10:00	equivalent: Australia/Canberra, Australia/Hobart, Australia/Melbourne, Australia/Sydney
+Antarctica/Mawson	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Antarctica/McMurdo	link	Pacific/Auckland	+13:00/+12:00	+13:00/+12:00	equivalent: Pacific/Auckland
+Antarctica/Palmer	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+Antarctica/Rothera	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+Antarctica/South_Pole	link	Pacific/Auckland	+13:00/+12:00	+13:00/+12:00	equivalent: Pacific/Auckland
+Antarctica/Syowa	link	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Antarctica/Troll	approx_offset	Europe/London	Z/+02:00	Z/+01:00	no PagerDuty zone has these offsets; nearest
+Antarctica/Vostok	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Arctic/Longyearbyen	link	Europe/Berlin	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Asia/Aden	link	Asia/Kuwait	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Asia/Almaty	native	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	
+Asia/Amman	same_rules	Asia/Baghdad	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Asia/Anadyr	same_rules	Asia/Kamchatka	+12:00/+12:00	+12:00/+12:00	equivalent: Asia/Kamchatka, Pacific/Fiji, Pacific/Majuro
+Asia/Aqtau	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Asia/Aqtobe	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Asia/Ashgabat	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Asia/Ashkhabad	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Asia/Atyrau	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Asia/Baghdad	native	Asia/Baghdad	+03:00/+03:00	+03:00/+03:00	
+Asia/Bahrain	same_rules	Asia/Baghdad	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Asia/Baku	native	Asia/Baku	+04:00/+04:00	+04:00/+04:00	
+Asia/Bangkok	native	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	
+Asia/Barnaul	same_rules	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	equivalent: Asia/Bangkok, Asia/Jakarta, Asia/Krasnoyarsk, Asia/Novosibirsk
+Asia/Beirut	approx_dst_dates	Asia/Jerusalem	+02:00/+03:00	+02:00/+03:00	same offsets, different DST switch dates
+Asia/Bishkek	same_rules	Asia/Dhaka	+06:00/+06:00	+06:00/+06:00	equivalent: Asia/Dhaka, Asia/Urumqi
+Asia/Brunei	same_rules	Asia/Singapore	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Asia/Calcutta	link	Asia/Kolkata	+05:30/+05:30	+05:30/+05:30	equivalent: Asia/Colombo, Asia/Kolkata
+Asia/Chita	same_rules	Asia/Tokyo	+09:00/+09:00	+09:00/+09:00	equivalent: Asia/Seoul, Asia/Tokyo, Asia/Yakutsk
+Asia/Choibalsan	link	Asia/Ulaanbaatar	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Asia/Chongqing	native	Asia/Chongqing	+08:00/+08:00	+08:00/+08:00	
+Asia/Chungking	link	Asia/Shanghai	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Asia/Colombo	native	Asia/Colombo	+05:30/+05:30	+05:30/+05:30	
+Asia/Dacca	link	Asia/Dhaka	+06:00/+06:00	+06:00/+06:00	equivalent: Asia/Dhaka, Asia/Urumqi
+Asia/Damascus	same_rules	Asia/Baghdad	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Asia/Dhaka	native	Asia/Dhaka	+06:00/+06:00	+06:00/+06:00	
+Asia/Dili	same_rules	Asia/Tokyo	+09:00/+09:00	+09:00/+09:00	equivalent: Asia/Seoul, Asia/Tokyo, Asia/Yakutsk
+Asia/Dubai	link	Asia/Muscat	+04:00/+04:00	+04:00/+04:00	equivalent: Asia/Baku, Asia/Muscat, Asia/Tbilisi, Asia/Yerevan, Europe/Samara
+Asia/Dushanbe	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Asia/Famagusta	same_rules	Europe/Athens	+02:00/+03:00	+02:00/+03:00	equivalent: Europe/Athens, Europe/Bucharest, Europe/Helsinki, Europe/Kiev, Europe/Riga, Europe/Sofia, Europe/Tallinn, Europe/Vilnius
+Asia/Gaza	approx_dst_dates	Asia/Jerusalem	+02:00/+03:00	+02:00/+03:00	same offsets, different DST switch dates
+Asia/Harbin	link	Asia/Shanghai	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Asia/Hebron	approx_dst_dates	Asia/Jerusalem	+02:00/+03:00	+02:00/+03:00	same offsets, different DST switch dates
+Asia/Ho_Chi_Minh	same_rules	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	equivalent: Asia/Bangkok, Asia/Jakarta, Asia/Krasnoyarsk, Asia/Novosibirsk
+Asia/Hong_Kong	native	Asia/Hong_Kong	+08:00/+08:00	+08:00/+08:00	
+Asia/Hovd	same_rules	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	equivalent: Asia/Bangkok, Asia/Jakarta, Asia/Krasnoyarsk, Asia/Novosibirsk
+Asia/Irkutsk	native	Asia/Irkutsk	+08:00/+08:00	+08:00/+08:00	
+Asia/Istanbul	link	Europe/Istanbul	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Asia/Jakarta	native	Asia/Jakarta	+07:00/+07:00	+07:00/+07:00	
+Asia/Jayapura	link	Asia/Tokyo	+09:00/+09:00	+09:00/+09:00	equivalent: Asia/Seoul, Asia/Tokyo, Asia/Yakutsk
+Asia/Jerusalem	native	Asia/Jerusalem	+02:00/+03:00	+02:00/+03:00	
+Asia/Kabul	native	Asia/Kabul	+04:30/+04:30	+04:30/+04:30	
+Asia/Kamchatka	native	Asia/Kamchatka	+12:00/+12:00	+12:00/+12:00	
+Asia/Karachi	native	Asia/Karachi	+05:00/+05:00	+05:00/+05:00	
+Asia/Kashgar	link	Asia/Urumqi	+06:00/+06:00	+06:00/+06:00	equivalent: Asia/Dhaka, Asia/Urumqi
+Asia/Kathmandu	native	Asia/Kathmandu	+05:45/+05:45	+05:45/+05:45	
+Asia/Katmandu	link	Asia/Kathmandu	+05:45/+05:45	+05:45/+05:45	equivalent: Asia/Kathmandu
+Asia/Khandyga	same_rules	Asia/Tokyo	+09:00/+09:00	+09:00/+09:00	equivalent: Asia/Seoul, Asia/Tokyo, Asia/Yakutsk
+Asia/Kolkata	native	Asia/Kolkata	+05:30/+05:30	+05:30/+05:30	
+Asia/Krasnoyarsk	native	Asia/Krasnoyarsk	+07:00/+07:00	+07:00/+07:00	
+Asia/Kuala_Lumpur	native	Asia/Kuala_Lumpur	+08:00/+08:00	+08:00/+08:00	
+Asia/Kuching	same_rules	Asia/Singapore	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Asia/Kuwait	native	Asia/Kuwait	+03:00/+03:00	+03:00/+03:00	
+Asia/Macao	link	Asia/Hong_Kong	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Asia/Macau	link	Asia/Hong_Kong	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Asia/Magadan	native	Asia/Magadan	+11:00/+11:00	+11:00/+11:00	
+Asia/Makassar	same_rules	Asia/Singapore	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Asia/Manila	same_rules	Asia/Singapore	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Asia/Muscat	native	Asia/Muscat	+04:00/+04:00	+04:00/+04:00	
+Asia/Nicosia	same_rules	Europe/Athens	+02:00/+03:00	+02:00/+03:00	equivalent: Europe/Athens, Europe/Bucharest, Europe/Helsinki, Europe/Kiev, Europe/Riga, Europe/Sofia, Europe/Tallinn, Europe/Vilnius
+Asia/Novokuznetsk	same_rules	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	equivalent: Asia/Bangkok, Asia/Jakarta, Asia/Krasnoyarsk, Asia/Novosibirsk
+Asia/Novosibirsk	native	Asia/Novosibirsk	+07:00/+07:00	+07:00/+07:00	
+Asia/Omsk	same_rules	Asia/Dhaka	+06:00/+06:00	+06:00/+06:00	equivalent: Asia/Dhaka, Asia/Urumqi
+Asia/Oral	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Asia/Phnom_Penh	link	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	equivalent: Asia/Bangkok, Asia/Jakarta, Asia/Krasnoyarsk, Asia/Novosibirsk
+Asia/Pontianak	same_rules	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	equivalent: Asia/Bangkok, Asia/Jakarta, Asia/Krasnoyarsk, Asia/Novosibirsk
+Asia/Pyongyang	same_rules	Asia/Tokyo	+09:00/+09:00	+09:00/+09:00	equivalent: Asia/Seoul, Asia/Tokyo, Asia/Yakutsk
+Asia/Qatar	same_rules	Asia/Baghdad	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Asia/Qostanay	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Asia/Qyzylorda	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Asia/Rangoon	native	Asia/Rangoon	+06:30/+06:30	+06:30/+06:30	
+Asia/Riyadh	native	Asia/Riyadh	+03:00/+03:00	+03:00/+03:00	
+Asia/Saigon	same_rules	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	equivalent: Asia/Bangkok, Asia/Jakarta, Asia/Krasnoyarsk, Asia/Novosibirsk
+Asia/Sakhalin	same_rules	Asia/Magadan	+11:00/+11:00	+11:00/+11:00	equivalent: Asia/Magadan, Asia/Srednekolymsk, Pacific/Guadalcanal, Pacific/Noumea
+Asia/Samarkand	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Asia/Seoul	native	Asia/Seoul	+09:00/+09:00	+09:00/+09:00	
+Asia/Shanghai	native	Asia/Shanghai	+08:00/+08:00	+08:00/+08:00	
+Asia/Singapore	native	Asia/Singapore	+08:00/+08:00	+08:00/+08:00	
+Asia/Srednekolymsk	native	Asia/Srednekolymsk	+11:00/+11:00	+11:00/+11:00	
+Asia/Taipei	native	Asia/Taipei	+08:00/+08:00	+08:00/+08:00	
+Asia/Tashkent	native	Asia/Tashkent	+05:00/+05:00	+05:00/+05:00	
+Asia/Tbilisi	native	Asia/Tbilisi	+04:00/+04:00	+04:00/+04:00	
+Asia/Tehran	native	Asia/Tehran	+03:30/+03:30	+03:30/+03:30	
+Asia/Tel_Aviv	link	Asia/Jerusalem	+02:00/+03:00	+02:00/+03:00	equivalent: Asia/Jerusalem
+Asia/Thimbu	same_rules	Asia/Dhaka	+06:00/+06:00	+06:00/+06:00	equivalent: Asia/Dhaka, Asia/Urumqi
+Asia/Thimphu	same_rules	Asia/Dhaka	+06:00/+06:00	+06:00/+06:00	equivalent: Asia/Dhaka, Asia/Urumqi
+Asia/Tokyo	native	Asia/Tokyo	+09:00/+09:00	+09:00/+09:00	
+Asia/Tomsk	same_rules	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	equivalent: Asia/Bangkok, Asia/Jakarta, Asia/Krasnoyarsk, Asia/Novosibirsk
+Asia/Ujung_Pandang	same_rules	Asia/Singapore	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Asia/Ulaanbaatar	native	Asia/Ulaanbaatar	+08:00/+08:00	+08:00/+08:00	
+Asia/Ulan_Bator	link	Asia/Ulaanbaatar	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Asia/Urumqi	native	Asia/Urumqi	+06:00/+06:00	+06:00/+06:00	
+Asia/Ust-Nera	same_rules	Asia/Vladivostok	+10:00/+10:00	+10:00/+10:00	equivalent: Asia/Vladivostok, Australia/Brisbane, Pacific/Guam, Pacific/Port_Moresby
+Asia/Vientiane	link	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	equivalent: Asia/Bangkok, Asia/Jakarta, Asia/Krasnoyarsk, Asia/Novosibirsk
+Asia/Vladivostok	native	Asia/Vladivostok	+10:00/+10:00	+10:00/+10:00	
+Asia/Yakutsk	native	Asia/Yakutsk	+09:00/+09:00	+09:00/+09:00	
+Asia/Yangon	link	Asia/Rangoon	+06:30/+06:30	+06:30/+06:30	equivalent: Asia/Rangoon
+Asia/Yekaterinburg	native	Asia/Yekaterinburg	+05:00/+05:00	+05:00/+05:00	
+Asia/Yerevan	native	Asia/Yerevan	+04:00/+04:00	+04:00/+04:00	
+Atlantic/Azores	native	Atlantic/Azores	-01:00/Z	-01:00/Z	
+Atlantic/Bermuda	same_rules	America/Halifax	-04:00/-03:00	-04:00/-03:00	equivalent: America/Halifax
+Atlantic/Canary	same_rules	Europe/London	Z/+01:00	Z/+01:00	equivalent: Europe/Dublin, Europe/Lisbon, Europe/London
+Atlantic/Cape_Verde	native	Atlantic/Cape_Verde	-01:00/-01:00	-01:00/-01:00	
+Atlantic/Faeroe	same_rules	Europe/London	Z/+01:00	Z/+01:00	equivalent: Europe/Dublin, Europe/Lisbon, Europe/London
+Atlantic/Faroe	same_rules	Europe/London	Z/+01:00	Z/+01:00	equivalent: Europe/Dublin, Europe/Lisbon, Europe/London
+Atlantic/Jan_Mayen	link	Europe/Berlin	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Atlantic/Madeira	same_rules	Europe/London	Z/+01:00	Z/+01:00	equivalent: Europe/Dublin, Europe/Lisbon, Europe/London
+Atlantic/Reykjavik	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Atlantic/South_Georgia	native	Atlantic/South_Georgia	-02:00/-02:00	-02:00/-02:00	
+Atlantic/St_Helena	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Atlantic/Stanley	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+Australia/ACT	link	Australia/Sydney	+11:00/+10:00	+11:00/+10:00	equivalent: Australia/Canberra, Australia/Hobart, Australia/Melbourne, Australia/Sydney
+Australia/Adelaide	native	Australia/Adelaide	+10:30/+09:30	+10:30/+09:30	
+Australia/Brisbane	native	Australia/Brisbane	+10:00/+10:00	+10:00/+10:00	
+Australia/Broken_Hill	same_rules	Australia/Adelaide	+10:30/+09:30	+10:30/+09:30	equivalent: Australia/Adelaide
+Australia/Canberra	native	Australia/Canberra	+11:00/+10:00	+11:00/+10:00	
+Australia/Currie	link	Australia/Hobart	+11:00/+10:00	+11:00/+10:00	equivalent: Australia/Canberra, Australia/Hobart, Australia/Melbourne, Australia/Sydney
+Australia/Darwin	native	Australia/Darwin	+09:30/+09:30	+09:30/+09:30	
+Australia/Eucla	approx_offset	Asia/Tokyo	+08:45/+08:45	+09:00/+09:00	no PagerDuty zone has these offsets; nearest
+Australia/Hobart	native	Australia/Hobart	+11:00/+10:00	+11:00/+10:00	
+Australia/LHI	approx_offset	Australia/Sydney	+11:00/+10:30	+11:00/+10:00	no PagerDuty zone has these offsets; nearest
+Australia/Lindeman	same_rules	Australia/Brisbane	+10:00/+10:00	+10:00/+10:00	equivalent: Asia/Vladivostok, Australia/Brisbane, Pacific/Guam, Pacific/Port_Moresby
+Australia/Lord_Howe	approx_offset	Australia/Sydney	+11:00/+10:30	+11:00/+10:00	no PagerDuty zone has these offsets; nearest
+Australia/Melbourne	native	Australia/Melbourne	+11:00/+10:00	+11:00/+10:00	
+Australia/NSW	link	Australia/Sydney	+11:00/+10:00	+11:00/+10:00	equivalent: Australia/Canberra, Australia/Hobart, Australia/Melbourne, Australia/Sydney
+Australia/North	link	Australia/Darwin	+09:30/+09:30	+09:30/+09:30	equivalent: Australia/Darwin
+Australia/Perth	native	Australia/Perth	+08:00/+08:00	+08:00/+08:00	
+Australia/Queensland	link	Australia/Brisbane	+10:00/+10:00	+10:00/+10:00	equivalent: Asia/Vladivostok, Australia/Brisbane, Pacific/Guam, Pacific/Port_Moresby
+Australia/South	link	Australia/Adelaide	+10:30/+09:30	+10:30/+09:30	equivalent: Australia/Adelaide
+Australia/Sydney	native	Australia/Sydney	+11:00/+10:00	+11:00/+10:00	
+Australia/Tasmania	link	Australia/Hobart	+11:00/+10:00	+11:00/+10:00	equivalent: Australia/Canberra, Australia/Hobart, Australia/Melbourne, Australia/Sydney
+Australia/Victoria	link	Australia/Melbourne	+11:00/+10:00	+11:00/+10:00	equivalent: Australia/Canberra, Australia/Hobart, Australia/Melbourne, Australia/Sydney
+Australia/West	link	Australia/Perth	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Australia/Yancowinna	same_rules	Australia/Adelaide	+10:30/+09:30	+10:30/+09:30	equivalent: Australia/Adelaide
+BET	alias	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	Java treats BET as America/Sao_Paulo
+BST	alias	Asia/Dhaka	+06:00/+06:00	+06:00/+06:00	Java treats BST as Asia/Dhaka
+Brazil/Acre	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+Brazil/DeNoronha	same_rules	Atlantic/South_Georgia	-02:00/-02:00	-02:00/-02:00	equivalent: Atlantic/South_Georgia
+Brazil/East	link	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+Brazil/West	same_rules	America/Caracas	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+CAT	alias	Africa/Harare	+02:00/+02:00	+02:00/+02:00	Java treats CAT as Africa/Harare
+CET	link	Europe/Amsterdam	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+CNT	alias	America/St_Johns	-03:30/-02:30	-03:30/-02:30	Java treats CNT as America/St_Johns
+CST	alias	America/Chicago	-06:00/-05:00	-06:00/-05:00	Java treats CST as America/Chicago
+CST6CDT	link	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+CTT	alias	Asia/Shanghai	+08:00/+08:00	+08:00/+08:00	Java treats CTT as Asia/Shanghai
+Canada/Atlantic	link	America/Halifax	-04:00/-03:00	-04:00/-03:00	equivalent: America/Halifax
+Canada/Central	link	America/Winnipeg	-06:00/-05:00	-06:00/-05:00	equivalent: America/Winnipeg
+Canada/Eastern	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+Canada/Mountain	link	America/Edmonton	-07:00/-06:00	-07:00/-06:00	equivalent: America/Edmonton, America/Inuvik
+Canada/Newfoundland	link	America/St_Johns	-03:30/-02:30	-03:30/-02:30	equivalent: America/St_Johns
+Canada/Pacific	link	America/Vancouver	-08:00/-07:00	-08:00/-07:00	equivalent: America/Vancouver
+Canada/Saskatchewan	link	America/Regina	-06:00/-06:00	-06:00/-06:00	equivalent: America/Chihuahua, America/Guatemala, America/Mexico_City, America/Monterrey, America/Regina
+Canada/Yukon	same_rules	America/Phoenix	-07:00/-07:00	-07:00/-07:00	equivalent: America/Mazatlan, America/Phoenix
+Chile/Continental	link	America/Santiago	-03:00/-04:00	-03:00/-04:00	equivalent: America/Santiago
+Chile/EasterIsland	approx_offset	America/Mexico_City	-05:00/-06:00	-06:00/-06:00	no PagerDuty zone has these offsets; nearest
+Cuba	approx_dst_dates	America/New_York	-05:00/-04:00	-05:00/-04:00	same offsets, different DST switch dates
+EAT	link	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+ECT	alias	Europe/Paris	+01:00/+02:00	+01:00/+02:00	Java treats ECT as Europe/Paris
+EET	link	Europe/Athens	+02:00/+03:00	+02:00/+03:00	equivalent: Europe/Athens, Europe/Bucharest, Europe/Helsinki, Europe/Kiev, Europe/Riga, Europe/Sofia, Europe/Tallinn, Europe/Vilnius
+EST	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+EST5EDT	link	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+Egypt	link	Africa/Cairo	+02:00/+03:00	+02:00/+03:00	equivalent: Africa/Cairo
+Eire	link	Europe/London	Z/+01:00	Z/+01:00	equivalent: Europe/Dublin, Europe/Lisbon, Europe/London
+Etc/GMT	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Etc/GMT+0	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Etc/GMT+1	same_rules	Atlantic/Cape_Verde	-01:00/-01:00	-01:00/-01:00	equivalent: Atlantic/Cape_Verde
+Etc/GMT+10	link	Pacific/Honolulu	-10:00/-10:00	-10:00/-10:00	equivalent: Pacific/Honolulu
+Etc/GMT+11	link	Pacific/Midway	-11:00/-11:00	-11:00/-11:00	equivalent: Pacific/Midway, Pacific/Pago_Pago
+Etc/GMT+12	native	Etc/GMT+12	-12:00/-12:00	-12:00/-12:00	
+Etc/GMT+2	link	Atlantic/South_Georgia	-02:00/-02:00	-02:00/-02:00	equivalent: Atlantic/South_Georgia
+Etc/GMT+3	same_rules	America/Sao_Paulo	-03:00/-03:00	-03:00/-03:00	equivalent: America/Argentina/Buenos_Aires, America/Montevideo, America/Sao_Paulo
+Etc/GMT+4	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+Etc/GMT+5	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+Etc/GMT+6	link	America/Regina	-06:00/-06:00	-06:00/-06:00	equivalent: America/Chihuahua, America/Guatemala, America/Mexico_City, America/Monterrey, America/Regina
+Etc/GMT+7	link	America/Phoenix	-07:00/-07:00	-07:00/-07:00	equivalent: America/Mazatlan, America/Phoenix
+Etc/GMT+8	approx_offset	America/Los_Angeles	-08:00/-08:00	-08:00/-07:00	no PagerDuty zone has these offsets; nearest
+Etc/GMT+9	approx_offset	America/Juneau	-09:00/-09:00	-09:00/-08:00	no PagerDuty zone has these offsets; nearest
+Etc/GMT-0	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Etc/GMT-1	same_rules	Africa/Algiers	+01:00/+01:00	+01:00/+01:00	equivalent: Africa/Algiers
+Etc/GMT-10	link	Pacific/Port_Moresby	+10:00/+10:00	+10:00/+10:00	equivalent: Asia/Vladivostok, Australia/Brisbane, Pacific/Guam, Pacific/Port_Moresby
+Etc/GMT-11	link	Pacific/Guadalcanal	+11:00/+11:00	+11:00/+11:00	equivalent: Asia/Magadan, Asia/Srednekolymsk, Pacific/Guadalcanal, Pacific/Noumea
+Etc/GMT-12	link	Pacific/Majuro	+12:00/+12:00	+12:00/+12:00	equivalent: Asia/Kamchatka, Pacific/Fiji, Pacific/Majuro
+Etc/GMT-13	same_rules	Pacific/Apia	+13:00/+13:00	+13:00/+13:00	equivalent: Pacific/Apia, Pacific/Fakaofo, Pacific/Tongatapu
+Etc/GMT-14	approx_offset	Pacific/Chatham	+14:00/+14:00	+13:45/+12:45	no PagerDuty zone has these offsets; nearest
+Etc/GMT-2	link	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+Etc/GMT-3	link	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Etc/GMT-4	link	Asia/Muscat	+04:00/+04:00	+04:00/+04:00	equivalent: Asia/Baku, Asia/Muscat, Asia/Tbilisi, Asia/Yerevan, Europe/Samara
+Etc/GMT-5	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Etc/GMT-6	link	Asia/Urumqi	+06:00/+06:00	+06:00/+06:00	equivalent: Asia/Dhaka, Asia/Urumqi
+Etc/GMT-7	link	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	equivalent: Asia/Bangkok, Asia/Jakarta, Asia/Krasnoyarsk, Asia/Novosibirsk
+Etc/GMT-8	same_rules	Asia/Singapore	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+Etc/GMT-9	link	Asia/Tokyo	+09:00/+09:00	+09:00/+09:00	equivalent: Asia/Seoul, Asia/Tokyo, Asia/Yakutsk
+Etc/GMT0	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Etc/Greenwich	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Etc/UCT	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Etc/UTC	native	Etc/UTC	Z/Z	Z/Z	
+Etc/Universal	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Etc/Zulu	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Europe/Amsterdam	native	Europe/Amsterdam	+01:00/+02:00	+01:00/+02:00	
+Europe/Andorra	same_rules	Europe/Berlin	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Europe/Astrakhan	same_rules	Europe/Samara	+04:00/+04:00	+04:00/+04:00	equivalent: Asia/Baku, Asia/Muscat, Asia/Tbilisi, Asia/Yerevan, Europe/Samara
+Europe/Athens	native	Europe/Athens	+02:00/+03:00	+02:00/+03:00	
+Europe/Belfast	link	Europe/London	Z/+01:00	Z/+01:00	equivalent: Europe/Dublin, Europe/Lisbon, Europe/London
+Europe/Belgrade	native	Europe/Belgrade	+01:00/+02:00	+01:00/+02:00	
+Europe/Berlin	native	Europe/Berlin	+01:00/+02:00	+01:00/+02:00	
+Europe/Bratislava	native	Europe/Bratislava	+01:00/+02:00	+01:00/+02:00	
+Europe/Brussels	native	Europe/Brussels	+01:00/+02:00	+01:00/+02:00	
+Europe/Bucharest	native	Europe/Bucharest	+02:00/+03:00	+02:00/+03:00	
+Europe/Budapest	native	Europe/Budapest	+01:00/+02:00	+01:00/+02:00	
+Europe/Busingen	link	Europe/Zurich	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Europe/Chisinau	same_rules	Europe/Athens	+02:00/+03:00	+02:00/+03:00	equivalent: Europe/Athens, Europe/Bucharest, Europe/Helsinki, Europe/Kiev, Europe/Riga, Europe/Sofia, Europe/Tallinn, Europe/Vilnius
+Europe/Copenhagen	native	Europe/Copenhagen	+01:00/+02:00	+01:00/+02:00	
+Europe/Dublin	native	Europe/Dublin	Z/+01:00	Z/+01:00	
+Europe/Gibraltar	same_rules	Europe/Berlin	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Europe/Guernsey	link	Europe/London	Z/+01:00	Z/+01:00	equivalent: Europe/Dublin, Europe/Lisbon, Europe/London
+Europe/Helsinki	native	Europe/Helsinki	+02:00/+03:00	+02:00/+03:00	
+Europe/Isle_of_Man	link	Europe/London	Z/+01:00	Z/+01:00	equivalent: Europe/Dublin, Europe/Lisbon, Europe/London
+Europe/Istanbul	native	Europe/Istanbul	+03:00/+03:00	+03:00/+03:00	
+Europe/Jersey	link	Europe/London	Z/+01:00	Z/+01:00	equivalent: Europe/Dublin, Europe/Lisbon, Europe/London
+Europe/Kaliningrad	native	Europe/Kaliningrad	+02:00/+02:00	+02:00/+02:00	
+Europe/Kiev	native	Europe/Kiev	+02:00/+03:00	+02:00/+03:00	
+Europe/Kirov	same_rules	Europe/Istanbul	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Europe/Kyiv	link	Europe/Kiev	+02:00/+03:00	+02:00/+03:00	equivalent: Europe/Athens, Europe/Bucharest, Europe/Helsinki, Europe/Kiev, Europe/Riga, Europe/Sofia, Europe/Tallinn, Europe/Vilnius
+Europe/Lisbon	native	Europe/Lisbon	Z/+01:00	Z/+01:00	
+Europe/Ljubljana	native	Europe/Ljubljana	+01:00/+02:00	+01:00/+02:00	
+Europe/London	native	Europe/London	Z/+01:00	Z/+01:00	
+Europe/Luxembourg	link	Europe/Amsterdam	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Europe/Madrid	native	Europe/Madrid	+01:00/+02:00	+01:00/+02:00	
+Europe/Malta	same_rules	Europe/Berlin	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Europe/Mariehamn	link	Europe/Helsinki	+02:00/+03:00	+02:00/+03:00	equivalent: Europe/Athens, Europe/Bucharest, Europe/Helsinki, Europe/Kiev, Europe/Riga, Europe/Sofia, Europe/Tallinn, Europe/Vilnius
+Europe/Minsk	native	Europe/Minsk	+03:00/+03:00	+03:00/+03:00	
+Europe/Monaco	link	Europe/Paris	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Europe/Moscow	native	Europe/Moscow	+03:00/+03:00	+03:00/+03:00	
+Europe/Nicosia	same_rules	Europe/Athens	+02:00/+03:00	+02:00/+03:00	equivalent: Europe/Athens, Europe/Bucharest, Europe/Helsinki, Europe/Kiev, Europe/Riga, Europe/Sofia, Europe/Tallinn, Europe/Vilnius
+Europe/Oslo	link	Europe/Berlin	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Europe/Paris	native	Europe/Paris	+01:00/+02:00	+01:00/+02:00	
+Europe/Podgorica	link	Europe/Belgrade	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Europe/Prague	native	Europe/Prague	+01:00/+02:00	+01:00/+02:00	
+Europe/Riga	native	Europe/Riga	+02:00/+03:00	+02:00/+03:00	
+Europe/Rome	native	Europe/Rome	+01:00/+02:00	+01:00/+02:00	
+Europe/Samara	native	Europe/Samara	+04:00/+04:00	+04:00/+04:00	
+Europe/San_Marino	link	Europe/Rome	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Europe/Sarajevo	native	Europe/Sarajevo	+01:00/+02:00	+01:00/+02:00	
+Europe/Saratov	same_rules	Europe/Samara	+04:00/+04:00	+04:00/+04:00	equivalent: Asia/Baku, Asia/Muscat, Asia/Tbilisi, Asia/Yerevan, Europe/Samara
+Europe/Simferopol	same_rules	Europe/Istanbul	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Europe/Skopje	native	Europe/Skopje	+01:00/+02:00	+01:00/+02:00	
+Europe/Sofia	native	Europe/Sofia	+02:00/+03:00	+02:00/+03:00	
+Europe/Stockholm	native	Europe/Stockholm	+01:00/+02:00	+01:00/+02:00	
+Europe/Tallinn	native	Europe/Tallinn	+02:00/+03:00	+02:00/+03:00	
+Europe/Tirane	same_rules	Europe/Berlin	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Europe/Tiraspol	same_rules	Europe/Athens	+02:00/+03:00	+02:00/+03:00	equivalent: Europe/Athens, Europe/Bucharest, Europe/Helsinki, Europe/Kiev, Europe/Riga, Europe/Sofia, Europe/Tallinn, Europe/Vilnius
+Europe/Ulyanovsk	same_rules	Europe/Samara	+04:00/+04:00	+04:00/+04:00	equivalent: Asia/Baku, Asia/Muscat, Asia/Tbilisi, Asia/Yerevan, Europe/Samara
+Europe/Uzhgorod	link	Europe/Kiev	+02:00/+03:00	+02:00/+03:00	equivalent: Europe/Athens, Europe/Bucharest, Europe/Helsinki, Europe/Kiev, Europe/Riga, Europe/Sofia, Europe/Tallinn, Europe/Vilnius
+Europe/Vaduz	link	Europe/Zurich	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Europe/Vatican	link	Europe/Rome	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Europe/Vienna	native	Europe/Vienna	+01:00/+02:00	+01:00/+02:00	
+Europe/Vilnius	native	Europe/Vilnius	+02:00/+03:00	+02:00/+03:00	
+Europe/Volgograd	native	Europe/Volgograd	+03:00/+03:00	+03:00/+03:00	
+Europe/Warsaw	native	Europe/Warsaw	+01:00/+02:00	+01:00/+02:00	
+Europe/Zagreb	native	Europe/Zagreb	+01:00/+02:00	+01:00/+02:00	
+Europe/Zaporozhye	link	Europe/Kiev	+02:00/+03:00	+02:00/+03:00	equivalent: Europe/Athens, Europe/Bucharest, Europe/Helsinki, Europe/Kiev, Europe/Riga, Europe/Sofia, Europe/Tallinn, Europe/Vilnius
+Europe/Zurich	native	Europe/Zurich	+01:00/+02:00	+01:00/+02:00	
+GB	link	Europe/London	Z/+01:00	Z/+01:00	equivalent: Europe/Dublin, Europe/Lisbon, Europe/London
+GB-Eire	link	Europe/London	Z/+01:00	Z/+01:00	equivalent: Europe/Dublin, Europe/Lisbon, Europe/London
+GMT	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+GMT0	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Greenwich	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+HST	alias	Pacific/Honolulu	-10:00/-10:00	-10:00/-10:00	Java treats HST as Pacific/Honolulu
+Hongkong	link	Asia/Hong_Kong	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+IET	alias	America/Indiana/Indianapolis	-05:00/-04:00	-05:00/-04:00	Java treats IET as America/Indiana/Indianapolis
+IST	alias	Asia/Kolkata	+05:30/+05:30	+05:30/+05:30	Java treats IST as Asia/Kolkata
+Iceland	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Indian/Antananarivo	link	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Indian/Chagos	same_rules	Asia/Dhaka	+06:00/+06:00	+06:00/+06:00	equivalent: Asia/Dhaka, Asia/Urumqi
+Indian/Christmas	link	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	equivalent: Asia/Bangkok, Asia/Jakarta, Asia/Krasnoyarsk, Asia/Novosibirsk
+Indian/Cocos	link	Asia/Rangoon	+06:30/+06:30	+06:30/+06:30	equivalent: Asia/Rangoon
+Indian/Comoro	link	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Indian/Kerguelen	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Indian/Mahe	link	Asia/Muscat	+04:00/+04:00	+04:00/+04:00	equivalent: Asia/Baku, Asia/Muscat, Asia/Tbilisi, Asia/Yerevan, Europe/Samara
+Indian/Maldives	same_rules	Asia/Almaty	+05:00/+05:00	+05:00/+05:00	equivalent: Asia/Almaty, Asia/Karachi, Asia/Tashkent, Asia/Yekaterinburg
+Indian/Mauritius	same_rules	Asia/Muscat	+04:00/+04:00	+04:00/+04:00	equivalent: Asia/Baku, Asia/Muscat, Asia/Tbilisi, Asia/Yerevan, Europe/Samara
+Indian/Mayotte	link	Africa/Nairobi	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+Indian/Reunion	link	Asia/Muscat	+04:00/+04:00	+04:00/+04:00	equivalent: Asia/Baku, Asia/Muscat, Asia/Tbilisi, Asia/Yerevan, Europe/Samara
+Iran	link	Asia/Tehran	+03:30/+03:30	+03:30/+03:30	equivalent: Asia/Tehran
+Israel	link	Asia/Jerusalem	+02:00/+03:00	+02:00/+03:00	equivalent: Asia/Jerusalem
+JST	alias	Asia/Tokyo	+09:00/+09:00	+09:00/+09:00	Java treats JST as Asia/Tokyo
+Jamaica	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+Japan	link	Asia/Tokyo	+09:00/+09:00	+09:00/+09:00	equivalent: Asia/Seoul, Asia/Tokyo, Asia/Yakutsk
+Kwajalein	same_rules	Asia/Kamchatka	+12:00/+12:00	+12:00/+12:00	equivalent: Asia/Kamchatka, Pacific/Fiji, Pacific/Majuro
+Libya	same_rules	Africa/Johannesburg	+02:00/+02:00	+02:00/+02:00	equivalent: Africa/Harare, Africa/Johannesburg, Europe/Kaliningrad
+MET	link	Europe/Amsterdam	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+MIT	alias	Pacific/Apia	+13:00/+13:00	+13:00/+13:00	Java treats MIT as Pacific/Apia
+MST	alias	America/Phoenix	-07:00/-07:00	-07:00/-07:00	Java treats MST as America/Phoenix
+MST7MDT	link	America/Denver	-07:00/-06:00	-07:00/-06:00	equivalent: America/Denver
+Mexico/BajaNorte	link	America/Tijuana	-08:00/-07:00	-08:00/-07:00	equivalent: America/Los_Angeles, America/Tijuana
+Mexico/BajaSur	link	America/Mazatlan	-07:00/-07:00	-07:00/-07:00	equivalent: America/Mazatlan, America/Phoenix
+Mexico/General	link	America/Mexico_City	-06:00/-06:00	-06:00/-06:00	equivalent: America/Chihuahua, America/Guatemala, America/Mexico_City, America/Monterrey, America/Regina
+NET	alias	Asia/Yerevan	+04:00/+04:00	+04:00/+04:00	Java treats NET as Asia/Yerevan
+NST	alias	Pacific/Auckland	+13:00/+12:00	+13:00/+12:00	Java treats NST as Pacific/Auckland
+NZ	link	Pacific/Auckland	+13:00/+12:00	+13:00/+12:00	equivalent: Pacific/Auckland
+NZ-CHAT	link	Pacific/Chatham	+13:45/+12:45	+13:45/+12:45	equivalent: Pacific/Chatham
+Navajo	link	America/Denver	-07:00/-06:00	-07:00/-06:00	equivalent: America/Denver
+PLT	alias	Asia/Karachi	+05:00/+05:00	+05:00/+05:00	Java treats PLT as Asia/Karachi
+PNT	alias	America/Phoenix	-07:00/-07:00	-07:00/-07:00	Java treats PNT as America/Phoenix
+PRC	link	Asia/Shanghai	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+PRT	alias	America/Puerto_Rico	-04:00/-04:00	-04:00/-04:00	Java treats PRT as America/Puerto_Rico
+PST	alias	America/Los_Angeles	-08:00/-07:00	-08:00/-07:00	Java treats PST as America/Los_Angeles
+PST8PDT	link	America/Los_Angeles	-08:00/-07:00	-08:00/-07:00	equivalent: America/Los_Angeles, America/Tijuana
+Pacific/Apia	native	Pacific/Apia	+13:00/+13:00	+13:00/+13:00	
+Pacific/Auckland	native	Pacific/Auckland	+13:00/+12:00	+13:00/+12:00	
+Pacific/Bougainville	same_rules	Pacific/Guadalcanal	+11:00/+11:00	+11:00/+11:00	equivalent: Asia/Magadan, Asia/Srednekolymsk, Pacific/Guadalcanal, Pacific/Noumea
+Pacific/Chatham	native	Pacific/Chatham	+13:45/+12:45	+13:45/+12:45	
+Pacific/Chuuk	link	Pacific/Port_Moresby	+10:00/+10:00	+10:00/+10:00	equivalent: Asia/Vladivostok, Australia/Brisbane, Pacific/Guam, Pacific/Port_Moresby
+Pacific/Easter	approx_offset	America/Mexico_City	-05:00/-06:00	-06:00/-06:00	no PagerDuty zone has these offsets; nearest
+Pacific/Efate	same_rules	Pacific/Guadalcanal	+11:00/+11:00	+11:00/+11:00	equivalent: Asia/Magadan, Asia/Srednekolymsk, Pacific/Guadalcanal, Pacific/Noumea
+Pacific/Enderbury	same_rules	Pacific/Apia	+13:00/+13:00	+13:00/+13:00	equivalent: Pacific/Apia, Pacific/Fakaofo, Pacific/Tongatapu
+Pacific/Fakaofo	native	Pacific/Fakaofo	+13:00/+13:00	+13:00/+13:00	
+Pacific/Fiji	native	Pacific/Fiji	+12:00/+12:00	+12:00/+12:00	
+Pacific/Funafuti	link	Pacific/Majuro	+12:00/+12:00	+12:00/+12:00	equivalent: Asia/Kamchatka, Pacific/Fiji, Pacific/Majuro
+Pacific/Galapagos	same_rules	America/Mexico_City	-06:00/-06:00	-06:00/-06:00	equivalent: America/Chihuahua, America/Guatemala, America/Mexico_City, America/Monterrey, America/Regina
+Pacific/Gambier	approx_offset	America/Juneau	-09:00/-09:00	-09:00/-08:00	no PagerDuty zone has these offsets; nearest
+Pacific/Guadalcanal	native	Pacific/Guadalcanal	+11:00/+11:00	+11:00/+11:00	
+Pacific/Guam	native	Pacific/Guam	+10:00/+10:00	+10:00/+10:00	
+Pacific/Honolulu	native	Pacific/Honolulu	-10:00/-10:00	-10:00/-10:00	
+Pacific/Johnston	link	Pacific/Honolulu	-10:00/-10:00	-10:00/-10:00	equivalent: Pacific/Honolulu
+Pacific/Kanton	same_rules	Pacific/Apia	+13:00/+13:00	+13:00/+13:00	equivalent: Pacific/Apia, Pacific/Fakaofo, Pacific/Tongatapu
+Pacific/Kiritimati	approx_offset	Pacific/Chatham	+14:00/+14:00	+13:45/+12:45	no PagerDuty zone has these offsets; nearest
+Pacific/Kosrae	same_rules	Pacific/Guadalcanal	+11:00/+11:00	+11:00/+11:00	equivalent: Asia/Magadan, Asia/Srednekolymsk, Pacific/Guadalcanal, Pacific/Noumea
+Pacific/Kwajalein	same_rules	Pacific/Fiji	+12:00/+12:00	+12:00/+12:00	equivalent: Asia/Kamchatka, Pacific/Fiji, Pacific/Majuro
+Pacific/Majuro	native	Pacific/Majuro	+12:00/+12:00	+12:00/+12:00	
+Pacific/Marquesas	approx_offset	Pacific/Honolulu	-09:30/-09:30	-10:00/-10:00	no PagerDuty zone has these offsets; nearest
+Pacific/Midway	native	Pacific/Midway	-11:00/-11:00	-11:00/-11:00	
+Pacific/Nauru	same_rules	Pacific/Fiji	+12:00/+12:00	+12:00/+12:00	equivalent: Asia/Kamchatka, Pacific/Fiji, Pacific/Majuro
+Pacific/Niue	link	Pacific/Midway	-11:00/-11:00	-11:00/-11:00	equivalent: Pacific/Midway, Pacific/Pago_Pago
+Pacific/Norfolk	approx_offset	Pacific/Fiji	+12:00/+11:00	+12:00/+12:00	no PagerDuty zone has these offsets; nearest
+Pacific/Noumea	native	Pacific/Noumea	+11:00/+11:00	+11:00/+11:00	
+Pacific/Pago_Pago	native	Pacific/Pago_Pago	-11:00/-11:00	-11:00/-11:00	
+Pacific/Palau	link	Asia/Tokyo	+09:00/+09:00	+09:00/+09:00	equivalent: Asia/Seoul, Asia/Tokyo, Asia/Yakutsk
+Pacific/Pitcairn	approx_offset	America/Los_Angeles	-08:00/-08:00	-08:00/-07:00	no PagerDuty zone has these offsets; nearest
+Pacific/Pohnpei	link	Pacific/Guadalcanal	+11:00/+11:00	+11:00/+11:00	equivalent: Asia/Magadan, Asia/Srednekolymsk, Pacific/Guadalcanal, Pacific/Noumea
+Pacific/Ponape	link	Pacific/Guadalcanal	+11:00/+11:00	+11:00/+11:00	equivalent: Asia/Magadan, Asia/Srednekolymsk, Pacific/Guadalcanal, Pacific/Noumea
+Pacific/Port_Moresby	native	Pacific/Port_Moresby	+10:00/+10:00	+10:00/+10:00	
+Pacific/Rarotonga	same_rules	Pacific/Honolulu	-10:00/-10:00	-10:00/-10:00	equivalent: Pacific/Honolulu
+Pacific/Saipan	link	Pacific/Guam	+10:00/+10:00	+10:00/+10:00	equivalent: Asia/Vladivostok, Australia/Brisbane, Pacific/Guam, Pacific/Port_Moresby
+Pacific/Samoa	link	Pacific/Midway	-11:00/-11:00	-11:00/-11:00	equivalent: Pacific/Midway, Pacific/Pago_Pago
+Pacific/Tahiti	link	Pacific/Honolulu	-10:00/-10:00	-10:00/-10:00	equivalent: Pacific/Honolulu
+Pacific/Tarawa	link	Pacific/Majuro	+12:00/+12:00	+12:00/+12:00	equivalent: Asia/Kamchatka, Pacific/Fiji, Pacific/Majuro
+Pacific/Tongatapu	native	Pacific/Tongatapu	+13:00/+13:00	+13:00/+13:00	
+Pacific/Truk	link	Pacific/Port_Moresby	+10:00/+10:00	+10:00/+10:00	equivalent: Asia/Vladivostok, Australia/Brisbane, Pacific/Guam, Pacific/Port_Moresby
+Pacific/Wake	link	Pacific/Majuro	+12:00/+12:00	+12:00/+12:00	equivalent: Asia/Kamchatka, Pacific/Fiji, Pacific/Majuro
+Pacific/Wallis	link	Pacific/Majuro	+12:00/+12:00	+12:00/+12:00	equivalent: Asia/Kamchatka, Pacific/Fiji, Pacific/Majuro
+Pacific/Yap	link	Pacific/Port_Moresby	+10:00/+10:00	+10:00/+10:00	equivalent: Asia/Vladivostok, Australia/Brisbane, Pacific/Guam, Pacific/Port_Moresby
+Poland	link	Europe/Warsaw	+01:00/+02:00	+01:00/+02:00	equivalent: Europe/Amsterdam, Europe/Belgrade, Europe/Berlin, Europe/Bratislava, Europe/Brussels, Europe/Budapest, Europe/Copenhagen, Europe/Ljubljana, Europe/Madrid, Europe/Paris, Europe/Prague, Europe/Rome, Europe/Sarajevo, Europe/Skopje, Europe/Stockholm, Europe/Vienna, Europe/Warsaw, Europe/Zagreb, Europe/Zurich
+Portugal	link	Europe/Lisbon	Z/+01:00	Z/+01:00	equivalent: Europe/Dublin, Europe/Lisbon, Europe/London
+ROK	link	Asia/Seoul	+09:00/+09:00	+09:00/+09:00	equivalent: Asia/Seoul, Asia/Tokyo, Asia/Yakutsk
+SST	alias	Pacific/Guadalcanal	+11:00/+11:00	+11:00/+11:00	Java treats SST as Pacific/Guadalcanal
+Singapore	link	Asia/Singapore	+08:00/+08:00	+08:00/+08:00	equivalent: Asia/Chongqing, Asia/Hong_Kong, Asia/Irkutsk, Asia/Kuala_Lumpur, Asia/Shanghai, Asia/Singapore, Asia/Taipei, Asia/Ulaanbaatar, Australia/Perth
+SystemV/AST4	link	America/La_Paz	-04:00/-04:00	-04:00/-04:00	equivalent: America/Caracas, America/Cuiaba, America/Guyana, America/La_Paz, America/Puerto_Rico
+SystemV/AST4ADT	approx_dst_dates	America/Halifax	-04:00/-03:00	-04:00/-03:00	same offsets, different DST switch dates
+SystemV/CST6	link	America/Regina	-06:00/-06:00	-06:00/-06:00	equivalent: America/Chihuahua, America/Guatemala, America/Mexico_City, America/Monterrey, America/Regina
+SystemV/CST6CDT	approx_dst_dates	America/Chicago	-06:00/-05:00	-06:00/-05:00	same offsets, different DST switch dates
+SystemV/EST5	same_rules	America/Bogota	-05:00/-05:00	-05:00/-05:00	equivalent: America/Bogota, America/Lima
+SystemV/EST5EDT	approx_dst_dates	America/New_York	-05:00/-04:00	-05:00/-04:00	same offsets, different DST switch dates
+SystemV/HST10	link	Pacific/Honolulu	-10:00/-10:00	-10:00/-10:00	equivalent: Pacific/Honolulu
+SystemV/MST7	link	America/Phoenix	-07:00/-07:00	-07:00/-07:00	equivalent: America/Mazatlan, America/Phoenix
+SystemV/MST7MDT	approx_dst_dates	America/Denver	-07:00/-06:00	-07:00/-06:00	same offsets, different DST switch dates
+SystemV/PST8	approx_offset	America/Los_Angeles	-08:00/-08:00	-08:00/-07:00	no PagerDuty zone has these offsets; nearest
+SystemV/PST8PDT	approx_dst_dates	America/Los_Angeles	-08:00/-07:00	-08:00/-07:00	same offsets, different DST switch dates
+SystemV/YST9	approx_offset	America/Juneau	-09:00/-09:00	-09:00/-08:00	no PagerDuty zone has these offsets; nearest
+SystemV/YST9YDT	approx_dst_dates	America/Juneau	-09:00/-08:00	-09:00/-08:00	same offsets, different DST switch dates
+Turkey	link	Europe/Istanbul	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+UCT	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+US/Alaska	same_rules	America/Juneau	-09:00/-08:00	-09:00/-08:00	equivalent: America/Juneau
+US/Aleutian	approx_offset	Pacific/Honolulu	-10:00/-09:00	-10:00/-10:00	no PagerDuty zone has these offsets; nearest
+US/Arizona	link	America/Phoenix	-07:00/-07:00	-07:00/-07:00	equivalent: America/Mazatlan, America/Phoenix
+US/Central	link	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+US/East-Indiana	link	America/Indiana/Indianapolis	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+US/Eastern	link	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+US/Hawaii	link	Pacific/Honolulu	-10:00/-10:00	-10:00/-10:00	equivalent: Pacific/Honolulu
+US/Indiana-Starke	same_rules	America/Chicago	-06:00/-05:00	-06:00/-05:00	equivalent: America/Chicago
+US/Michigan	same_rules	America/New_York	-05:00/-04:00	-05:00/-04:00	equivalent: America/Indiana/Indianapolis, America/New_York
+US/Mountain	link	America/Denver	-07:00/-06:00	-07:00/-06:00	equivalent: America/Denver
+US/Pacific	link	America/Los_Angeles	-08:00/-07:00	-08:00/-07:00	equivalent: America/Los_Angeles, America/Tijuana
+US/Samoa	link	Pacific/Midway	-11:00/-11:00	-11:00/-11:00	equivalent: Pacific/Midway, Pacific/Pago_Pago
+UTC	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+Universal	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC
+VST	same_rules	Asia/Bangkok	+07:00/+07:00	+07:00/+07:00	equivalent: Asia/Bangkok, Asia/Jakarta, Asia/Krasnoyarsk, Asia/Novosibirsk
+W-SU	link	Europe/Moscow	+03:00/+03:00	+03:00/+03:00	equivalent: Africa/Nairobi, Asia/Baghdad, Asia/Kuwait, Asia/Riyadh, Europe/Istanbul, Europe/Minsk, Europe/Moscow, Europe/Volgograd
+WET	link	Europe/Lisbon	Z/+01:00	Z/+01:00	equivalent: Europe/Dublin, Europe/Lisbon, Europe/London
+Zulu	link	Etc/UTC	Z/Z	Z/Z	equivalent: Africa/Monrovia, Etc/UTC

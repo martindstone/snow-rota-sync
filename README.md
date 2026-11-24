@@ -69,7 +69,8 @@ erDiagram
   }
 ```
 
-Each **rota** becomes the coverage window (a region or shift); each **roster** is an escalation level; **members** become the
+Each **rota** becomes the coverage window (a region or shift); each **roster** is an escalation level (in a follow-the-sun
+group, level N holds every rota's Nth roster by order: see [Follow-the-sun levels](#follow-the-sun-levels)); **members** become the
 rotation; one-off `roster_schedule_span` (type `on_call`) rows become PagerDuty overrides. See [Reference](#reference) for how
 shapes are classified (`single_region`, `follow_the_sun`, `needs_review`) and the exact mapping.
 
@@ -150,6 +151,7 @@ Install from a **built update set** (published in this repo under [`update_set/`
    | UI Actions: Sync All (list banner on `sys_user_group`) and Sync This (form button on `cmn_rota` and `sys_user_group`) | System Definition > UI Actions | active; Condition requires role `x_pd_integration.admin` (Sync This also requires the group to be enrolled) |
    | UI Action: Export On-Call Config (`sys_user_group`) | System Definition > UI Actions | **Inactive** (a diagnostic; Condition also requires `x_pd_integration.admin` if you turn it on) |
    | System Property `x_pd_integration.sync_escalation_delay_override` | System Properties > All Properties | integer, **blank** (see [Escalation delay override](#escalation-delay-override)) |
+   | System Property `x_pd_integration.sync_num_loops` | System Properties > All Properties | integer, **blank** (see [Escalation policy repeats](#escalation-policy-repeats)) |
    | 6 Business Rules: five "PagerDuty Sync Pending - *" and "PagerDuty Sync Group - Unique Group" | System Definition > Business Rules | active |
    | Scheduled Jobs: "PagerDuty Sync - Process Pending" and "PagerDuty Sync - Nightly Catch-All" | System Definition > Scheduled Jobs | Process Pending **Inactive** (every hour), Nightly Active (daily at 02:00) |
    | Application menu "PagerDuty Sync" > "PagerDuty Sync Groups" | left navigator | opens the enrollment list |
@@ -212,6 +214,22 @@ By default the delay between escalation levels comes from each ServiceNow roster
 - Read and write access is `admin` and `x_pd_integration.admin`.
 - Re-committing a v24.x update set resets the property to blank (the package carries it with an empty value). Re-apply your value after
   an upgrade.
+- Changing the property does not queue a sync by itself (no Business Rule watches `sys_properties`). If a group's policy in
+  PagerDuty still shows the old delays, it hasn't synced since: check its enrollment row, then use **Sync This** or **Sync All**.
+
+### Escalation policy repeats
+
+Every synced escalation policy repeats **2** times after its last level by default (PagerDuty's *num_loops*). The system property
+**`x_pd_integration.sync_num_loops`** changes that for every enrolled group:
+
+| Property value | Effect |
+|---|---|
+| blank (shipped default) | 2 repeats |
+| a whole number from `0` to `9` | That many repeats (`0` = the policy runs through its levels once and stops) |
+| anything else (`10`, negative, decimal, text) | Ignored: one warning is logged (`x_pd_integration.sync_num_loops is "..."`) and 2 is used |
+
+Like the delay override, it is read once per sync run, takes effect on each group's next sync (it doesn't queue one), has read and
+write roles `admin` and `x_pd_integration.admin`, and is reset to blank when a v24.x update set is re-committed.
 
 ### Reading the result
 
@@ -258,7 +276,8 @@ Every line the sync writes has the same shape, so one search finds all of it:
 - **Don't edit synced objects in PagerDuty.** Schedules, rotations, events and overrides on a managed schedule are rebuilt on
   every sync, and an override added by hand is removed.
 - Each sync **ends** the live events on a schedule and creates replacements (see [Architecture notes](#architecture-notes)), so a
-  PagerDuty schedule's history shows one ended event per sync.
+  PagerDuty schedule's history shows one ended event per sync, except where PagerDuty kept an ended event on call and the sync
+  had to delete its rotation (`event=ended_event_still_on_call`).
 - Time off isn't synced; one-off "Provide coverage" shifts are.
 - A roster with **no active members** (none added, all ended, or none started yet) is **ignored**: it doesn't count towards how
   the group is classified, doesn't make an escalation level, and never gets a fallback-user stand-in. The log says
@@ -299,6 +318,10 @@ Logs with *Source* is `PagerDutySync` (see [Finding a sync's log lines](#finding
 | Sync buttons do nothing | Event or Script Action missing/inactive, or event queue latency (seconds) | Check Event Registry `pagerduty_sync.requested` and the Script Action; check System Logs > Events |
 | Escalation delays in PagerDuty are all the same, and not what the rotas say | `x_pd_integration.sync_escalation_delay_override` is set | Clear the property and sync again, or leave it if that is intended |
 | Log: `x_pd_integration.sync_escalation_delay_override is "..."` | The property holds something other than a whole number of minutes >= 1 | Fix the value; until then the rota delays are used |
+| Log: `x_pd_integration.sync_num_loops is "..."` | The property holds something other than a whole number from 0 to 9 | Fix the value; until then policies repeat 2 times |
+| Log: `event=ended_event_still_on_call ... rotation=<id>` | PagerDuty kept an event the sync had ended on call (a PagerDuty fault, seen on about 30% of ended events in testing). The sync deleted that rotation so nobody is paged from it | Nothing to do; that rotation's past shifts are gone from the PagerDuty schedule. See [Architecture notes](#architecture-notes) |
+| Someone is paged from a PagerDuty schedule at hours ServiceNow no longer gives them, and the schedule shows their event as ended | The same PagerDuty fault, left over from a version before 24.8 | Sync the group (24.8+ finds and deletes such rotations), or delete the rotation in PagerDuty |
+| Log: `event=schedule_name_collision` | Two levels of one follow-the-sun policy would get the same schedule name (same role label); the later one gets ` (level N)` appended | Usually a roster named like another tier (e.g. a second "Primary"); rename it if the label is wrong |
 | Saving an enrollment row fails: "already enrolled" | The unique-group rule doing its job | Edit the existing row |
 | A manual sync logs `UNTRACKED (no lock, no history)` | The sync-state columns are missing | Same as the "missing column(s)" row |
 
@@ -316,7 +339,8 @@ Two settings are part of the update set and are reset when it is re-committed, s
 
 - The Process Pending job's *Active* flag goes back to what the package says (**Inactive**), and its interval to every hour.
   Check that it is Active again if it was before.
-- The `x_pd_integration.sync_escalation_delay_override` property goes back to blank. Set it again if you use it.
+- The `x_pd_integration.sync_escalation_delay_override` and `x_pd_integration.sync_num_loops` properties go back to blank. Set
+  them again if you use them.
 - Also re-check the Condition on the Sync UI Actions if you changed it to a different role.
 
 ### Routine care
@@ -330,6 +354,7 @@ Two settings are part of the update set and are reset when it is re-committed, s
 | Rotate the PagerDuty token | Change it in the PagerDuty app's configuration; this port has no credentials of its own |
 | Remove a group | Delete its enrollment row, then delete its `[ServiceNow Sync v3]` objects in PagerDuty |
 | Change the escalation delay | Set or clear `x_pd_integration.sync_escalation_delay_override` (see [Escalation delay override](#escalation-delay-override)), then sync |
+| Change how many times policies repeat | Set or clear `x_pd_integration.sync_num_loops` (see [Escalation policy repeats](#escalation-policy-repeats)), then sync |
 | Change how often edits are synced | Edit the *Repeat interval* of the "Process Pending" job (every hour by default). Changing it needs no code change |
 | Tune timings | `QUIET_PERIOD_SECONDS` (120), `MAX_WAIT_SECONDS` (600), `MAX_RUN_SECONDS` (240), `STALE_LOCK_SECONDS` (900), `RETRY_BACKOFF_MINUTES` ([5, 15, 60]) in `PagerDutySync.initialize()`. With an hourly job these only decide whether a group is due when the job runs, so a pending group usually waits for the next hourly run, and a failed one waits for the first run after its backoff |
 | Uninstall | Deactivate the two jobs and the six Business Rules; delete enrollment rows; deactivate the Sync UI Actions; delete the `[ServiceNow Sync v3]` schedules and policies in PagerDuty (the sync never deletes them) |
@@ -484,6 +509,26 @@ proceed; syncs are idempotent upserts, so the worst case is a redundant sync. Th
 queue does not delete a PagerDuty schedule when a roster or rota is deleted, and
 there are no notifications on failure beyond `u_consecutive_failures` and the system
 log -- wire a notification to `u_consecutive_failures >= 3` if you want one.
+
+### Follow-the-sun levels
+
+In a `follow_the_sun` group each escalation level is one PagerDuty schedule with one event per rota. **Level N holds the Nth
+roster of every rota**, counting each rota's staffed rosters in `order`. The raw order *value* doesn't matter across rotas:
+ServiceNow only uses `order` to sequence the rosters within a rota, and rotas whose coverage overlaps are on call at the same
+time, each starting at its own first roster. Until 24.8 levels were grouped by the order value itself. That broke Major Incident
+(Global), where an extra rota "Escalations 1" (08:00-20:00 ET) has a single roster "Primary" with order 700, meant as a second
+primary during those hours: it became a fifth level, under the same schedule name as level 1, and overwrote level 1's schedule.
+Now it joins level 1, and PagerDuty pages both that rota's person and the region's primary (confirmed: overlapping rotations in
+one v3 schedule are both on call at the same level).
+
+- Where every rota's orders line up (100/200/300...), which was every other group exported up to 24.8, the levels are the same
+  as before.
+- A gap in one rota's orders (Primary 100, Tertiary 300) puts its Tertiary at level 2, which is where ServiceNow escalates next.
+- If one level holds rosters with different role names, the log says
+  `"<group>" level N groups regions with different role names [...]`.
+- If two levels would get the same schedule name, the later one gets ` (level N)` appended and the log says
+  `event=schedule_name_collision`.
+- `needs_review` groups still group by order value (their schedules are named `<group> - level <order>`).
 
 ### Naming convention
 
@@ -707,9 +752,20 @@ sync (it survives the event delete/recreate), and removed when the span was dele
   the event's own `time_zone`, not in the schedule's. A schedule that covers several regions (an escalation tier of regional
   managers, a follow-the-sun level) therefore gets each event in the zone of the rota it came from (confirmed against
   PagerDuty: with one shared zone, a 09:00-17:00 London window stayed 08:00-16:00 UTC through the winter, and a Manila window fell
-  on Tue-Sat). Zone names PagerDuty rejects are mapped first (`Asia/Manila` becomes `Asia/Singapore`, `US/Eastern` becomes
-  `America/New_York`, ServiceNow's legacy `IST` becomes `Asia/Kolkata`; see `TZ_CANONICAL_ALIASES`). Rotas are only merged into one event (alternating pairs, simultaneous
+  on Tue-Sat). Each rota's zone is mapped first: see
+  **Time zones** below. Rotas are only merged into one event (alternating pairs, simultaneous
   windows) when they also share a zone. The schedule's own zone is the first rota's and is cosmetic.
+- **Time zones.** ServiceNow stores a Java time zone ID (632 of them; an instance's choice list shows a subset). PagerDuty
+  accepts only the 141 identifiers on its [Types page](https://docs.pagerduty.com/developer/types), and rejects other valid IANA
+  names (confirmed live: `Asia/Manila`). `tz/BuildTzMapping.java` compares every Java ID with every PagerDuty zone by offsets
+  and DST transitions (2025-2039) and writes three tables into the generated block at the end of `PagerDutySync.js`:
+  `TZ_CANONICAL_ALIASES` (460 IDs with an exact equivalent, e.g. `US/Eastern` -> `America/New_York`, `IST` -> `Asia/Kolkata`,
+  `Asia/Manila` -> `Asia/Singapore`, `UTC` -> `Etc/UTC`), `TZ_APPROXIMATE_ALIASES` (31 IDs PagerDuty has no equivalent for, e.g.
+  `Australia/Lord_Howe`, `Pacific/Kiritimati`, `America/Havana`: the nearest zone is used and the sync logs
+  `event=time_zone_approximated`), and `STANDARD_UTC_OFFSET_SECONDS` (PagerDuty's list). A zone in none of them is sent
+  unchanged with `event=time_zone_unknown`. The full comparison is in `tz/mapping.tsv`. When PagerDuty's list changes, update
+  `tz/pagerduty_zones.txt` and run `java tz/BuildTzMapping.java` from the repo root (JDK 17+), then `npm test`; the tests check every
+  mapping against Node's ICU time zone data as an independent source.
 - **`assignment_strategy` replaces two v2-model workarounds natively**:
   `rotating_member_assignment_strategy` (with `shifts_per_member`) expresses
   alternating-team rotations (e.g. week-on/week-off pairs), and
@@ -729,6 +785,21 @@ sync (it survives the event delete/recreate), and removed when the span was dele
   accumulates one ended event per sync (57 in a row worked in testing; no cap found).
   An event is ended by `PUT` with the event body as `GET` returns it; if that fails
   the event is deleted instead.
+- **PagerDuty sometimes keeps an ended event on call** (confirmed on a dev domain, 2026-11:
+  39 events ended across 3 runs, about 30% stayed in `GET /oncalls`, the data paging uses,
+  every day from when they were created, while `GET` of the event showed `effective_until`
+  in the past). Nothing about the event predicted it: members, strategy, inside or outside
+  a shift, `effective_until` sent in the past or the future. `final_schedule` is not a
+  reliable signal (it showed some of these and hid others). An ended event can't be deleted
+  (`2004 effective_until in the past`); deleting its **rotation** clears it. So right after
+  ending a schedule's events, when nothing on it should be on call, the sync waits 1 second
+  (`STILL_ON_CALL_WAIT_MS`), lists `/oncalls` for that schedule for the next 7 days, and
+  deletes every fully-ended rotation whose member is still listed (upcoming overrides
+  first), logging `event=ended_event_still_on_call`. Those rotations lose their history and
+  are not reused. Rotations ended by an earlier run are checked the same way, so leftovers
+  from before 24.8 are cleaned up on the next sync. `/oncalls` only reports schedules that a
+  policy targets, which every synced schedule is after its first sync. A failure here is
+  logged and the sync carries on.
 
 ### Coverage window repeat types
 
@@ -816,6 +887,12 @@ external system, tribal knowledge) and this sync has no data to read for it; the
 best it can do, and now does, is not apply a stale/irrelevant `catch_all` value
 that ServiceNow's own form no longer surfaces as active configuration once that
 checkbox is on.
+
+Before 24.8 the flag was read as `getValue('use_custom_escalation') === 'true'`, but
+`GlideRecord.getValue()` returns `"1"`/`"0"` for booleans (the On-Call Config export shows
+`"1"`), so it was never true and custom-escalation rotas still got a catch-all rule. In the
+exports so far that affected Global Virtual Server Infrastructure's "On-Call" rota
+(`individual`) and a Wintel rota (`all`, which isn't built into a rule anyway).
 
 ### Known limitations
 

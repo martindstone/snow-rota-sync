@@ -10,7 +10,7 @@ PagerDutySync.prototype = {
         // Confirmed live this matters: a stale/duplicate Script Include, or a
         // fix script run before an update was actually saved, can otherwise look
         // identical to a real fix failing -- see VERSION_LOGGED_AT below.
-        this.VERSION = 'v24.7-2026-11-18-ist-time-zone';
+        this.VERSION = 'v24.8-2026-11-24-levels-by-position-oncall-cleanup';
 
         // Which groups this port manages is data now, not code -- see isEnrolled()
         // and _enrolledGroupNames() below, which read the u_pagerduty_sync_group
@@ -53,42 +53,19 @@ PagerDutySync.prototype = {
             'Chapter Lead': 'Chapter Lead'
         };
 
-        // Map common timezone aliases to the canonical IANA names PagerDuty expects
-        this.TZ_CANONICAL_ALIASES = {
-            'US/Eastern': 'America/New_York',
-            'US/Central': 'America/Chicago',
-            'US/Mountain': 'America/Denver',
-            'US/Pacific': 'America/Los_Angeles',
-            'US/Arizona': 'America/Phoenix',
-            'US/Alaska': 'America/Anchorage',
-            'US/Hawaii': 'Pacific/Honolulu',
-            'Mexico/General': 'America/Mexico_City',
-            'Canada/Eastern': 'America/Toronto',
-            'Asia/Manila': 'Asia/Singapore',
-            // ServiceNow's 'IST' is the legacy Java short ID for India Standard
-            // Time; it is not an IANA zone, so PagerDuty won't accept it as-is.
-            'IST': 'Asia/Kolkata'
-        };
+        // Time zone tables (TZ_CANONICAL_ALIASES, TZ_APPROXIMATE_ALIASES, STANDARD_UTC_OFFSET_SECONDS) are
+        // generated -- see the GENERATED TIME ZONE TABLES block at the end of this file.
+        this._tzWarned = {};
 
-        // Standard-time (non-DST) UTC offsets, in seconds, for the canonical zones
-        // above -- see _localizedIso for why this exists and its DST limitation.
-        this.STANDARD_UTC_OFFSET_SECONDS = {
-            'America/New_York': -5 * 3600,
-            'America/Chicago': -6 * 3600,
-            'America/Denver': -7 * 3600,
-            'America/Los_Angeles': -8 * 3600,
-            'America/Phoenix': -7 * 3600,   // no DST
-            'America/Anchorage': -9 * 3600,
-            'Pacific/Honolulu': -10 * 3600, // no DST
-            'America/Mexico_City': -6 * 3600,
-            'America/Toronto': -5 * 3600,
-            'Asia/Singapore': 8 * 3600,     // no DST
-            'Asia/Kolkata': 5.5 * 3600,     // no DST
-            'UTC': 0
-        };
-
+        // Default for escalation_policy.num_loops; x_pd_integration.sync_num_loops overrides
+        // it (see _numLoops). PagerDuty accepts 0-9.
         this.NUM_LOOPS = 2;
+        this.MAX_NUM_LOOPS = 9;
         this.CATCH_ALL_DELAY_MINUTES = 30;
+        // _removeStillOnCallRotations: how long to wait after ending events before asking
+        // /oncalls what is still on call, and how far ahead to look.
+        this.STILL_ON_CALL_WAIT_MS = 1000; // stray entries were already listed 0.2s after the last end PUT, unchanged at 30s
+        this.STILL_ON_CALL_LOOKAHEAD_DAYS = 7;
         // cmn_rota.catch_all is a choice field -- like repeat_type and
         // rotation_interval_type before it, its real internal values don't match
         // the capitalized display labels ('Notify Group Manager' etc.) this was
@@ -727,7 +704,7 @@ PagerDutySync.prototype = {
                 catch_all: rotaGr.getValue('catch_all') || '',
                 catch_all_wait_time: rotaGr.getValue('catch_all_wait_time') || '',
                 catch_all_member_email: rotaGr.catch_all_member.email ? rotaGr.catch_all_member.email.toString() : '',
-                use_custom_escalation: rotaGr.getValue('use_custom_escalation') === 'true',
+                use_custom_escalation: this._isTrueBooleanValue(rotaGr.getValue('use_custom_escalation')),
                 group_manager_email: rotaGr.group.manager.email ? rotaGr.group.manager.email.toString() : ''
             };
         }
@@ -852,8 +829,40 @@ PagerDutySync.prototype = {
         return true;
     },
 
+    // ServiceNow stores a Java TimeZone ID; PagerDuty accepts only its own fixed list (the keys of
+    // STANDARD_UTC_OFFSET_SECONDS). Exact equivalents are mapped silently; a zone PagerDuty has no
+    // equivalent for gets the nearest one and a warning (once per zone per run), since its DST or offset
+    // will be off in PagerDuty.
     _canonicalizeTimeZone: function(tzName) {
-        return this.TZ_CANONICAL_ALIASES.hasOwnProperty(tzName) ? this.TZ_CANONICAL_ALIASES[tzName] : tzName;
+        if (!tzName) return tzName;
+        if (this.STANDARD_UTC_OFFSET_SECONDS.hasOwnProperty(tzName)) return tzName;
+        if (this.TZ_CANONICAL_ALIASES.hasOwnProperty(tzName)) return this.TZ_CANONICAL_ALIASES[tzName];
+        if (!this._tzWarned) this._tzWarned = {};
+        if (this.TZ_APPROXIMATE_ALIASES.hasOwnProperty(tzName)) {
+            var approx = this.TZ_APPROXIMATE_ALIASES[tzName];
+            if (!this._tzWarned[tzName]) {
+                this._tzWarned[tzName] = true;
+                this._log('warn', 'event=time_zone_approximated servicenow_tz="' + tzName + '" pagerduty_tz="' + approx +
+                    '" reason=no_exact_pagerduty_equivalent (offset or DST dates differ; on-call times can be off in PagerDuty)');
+            }
+            return approx;
+        }
+        if (!this._tzWarned[tzName]) {
+            this._tzWarned[tzName] = true;
+            this._log('warn', 'event=time_zone_unknown servicenow_tz="' + tzName + '" reason=not_in_mapping ' +
+                '(sent to PagerDuty unchanged; PagerDuty will likely reject it -- regenerate the tables with tz/BuildTzMapping.java)');
+        }
+        return tzName;
+    },
+
+    // GlideRecord.getValue() on a boolean field returns "1" or "0" (the On-Call Config
+    // export, which reads cmn_rota.use_custom_escalation the same way, shows "1"), not
+    // "true"/"false". Comparing to 'true' alone made use_custom_escalation always
+    // false, so rotas with custom escalation still got a catch-all rule. "true" is
+    // accepted too in case a caller hands over a display value.
+    _isTrueBooleanValue: function(value) {
+        var v = String(value === null || value === undefined ? '' : value).toLowerCase();
+        return v === '1' || v === 'true';
     },
 
     _parseOrder: function(orderStr) {
@@ -1768,8 +1777,11 @@ PagerDutySync.prototype = {
     _localizedIso: function(dateStr, timeStr, tzName) {
         var canonicalTz = this._canonicalizeTimeZone(tzName);
         var normalizedValue = this._normalizeRosterDate(dateStr) + ' ' + this._normalizeRosterTime(timeStr);
+        // ServiceNow's Java knows every zone it offers, so convert wall-clock time in the rota's REAL zone
+        // when PagerDuty only has an approximation of it; exact equivalents give the same answer either way.
+        var conversionTz = (tzName && this.TZ_APPROXIMATE_ALIASES.hasOwnProperty(tzName)) ? tzName : canonicalTz;
         try {
-            var gsdt = new GlideScheduleDateTime('TZID=' + canonicalTz + ';' + normalizedValue);
+            var gsdt = new GlideScheduleDateTime('TZID=' + conversionTz + ';' + normalizedValue);
             var utcValue = String(gsdt);
             if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(utcValue)) {
                 return utcValue.replace(' ', 'T') + 'Z';
@@ -2356,6 +2368,26 @@ PagerDutySync.prototype = {
         return result;
     },
 
+    // x_pd_integration.sync_num_loops: how many times every synced escalation policy repeats
+    // (PagerDuty's num_loops, 0-9). Blank means NUM_LOOPS (2). Anything else logs one warning
+    // and uses NUM_LOOPS. Read once per PagerDutySync instance. Like the delay override,
+    // changing it doesn't queue a sync by itself: a group picks it up on its next sync.
+    _numLoops: function() {
+        if (this._numLoopsCache !== undefined) return this._numLoopsCache;
+        var raw = String(gs.getProperty('x_pd_integration.sync_num_loops') || '').trim();
+        var result = this.NUM_LOOPS;
+        if (raw) {
+            if (/^\d+$/.test(raw) && parseInt(raw, 10) <= this.MAX_NUM_LOOPS) {
+                result = parseInt(raw, 10);
+            } else {
+                this._log('warn', 'PagerDutySync: x_pd_integration.sync_num_loops is "' + raw + '", not a whole number from 0 to ' +
+                    this.MAX_NUM_LOOPS + '; ignoring it and using ' + this.NUM_LOOPS);
+            }
+        }
+        this._numLoopsCache = result;
+        return result;
+    },
+
     // time_before_escalation is a glide_duration field: getValue() returns a full
     // datetime string ("1970-01-01 00:15:00") whose HH:MM:SS is the actual duration,
     // not a plain seconds count. A bare parseInt() on that string reads only the
@@ -2795,22 +2827,6 @@ PagerDutySync.prototype = {
             slots.push({rotationId: existingRotations[er].id, name: firstActiveName, empty: !rotationEvents.length, used: false});
         }
 
-        // Pair each desired event with a rotation to reuse: same event name first,
-        // then any free one; whatever is left over gets a new rotation.
-        var slotForEvent = [];
-        for (var pk = 0; pk < events.length; pk++) {
-            slotForEvent[pk] = null;
-            for (var ps = 0; ps < slots.length; ps++) {
-                if (!slots[ps].used && slots[ps].name === events[pk].name) { slots[ps].used = true; slotForEvent[pk] = slots[ps]; break; }
-            }
-        }
-        for (var pk2 = 0; pk2 < events.length; pk2++) {
-            if (slotForEvent[pk2]) continue;
-            for (var ps2 = 0; ps2 < slots.length; ps2++) {
-                if (!slots[ps2].used) { slots[ps2].used = true; slotForEvent[pk2] = slots[ps2]; break; }
-            }
-        }
-
         if (existing) {
             this._log('info', '  "' + name + '": found ' + existingRotations.length + ' existing rotation(s) (' + emptyRotationCount +
                 ' empty) with ' + eventsToEnd.length + ' active event(s); ending them and creating ' + events.length + ' event(s)');
@@ -2827,6 +2843,31 @@ PagerDutySync.prototype = {
                     ') on "' + name + '"; deleting it instead (its past shifts are lost)');
                 this._v3DeleteIfPresent(rest, 'v3/schedules/' + scheduleId + '/rotations/' + eventsToEnd[te].rotationId + '/events/' + eventsToEnd[te].event.id);
                 endFallbackDeletes++;
+            }
+        }
+
+        // Every active event on this schedule has now been ended, so nothing on it
+        // should be on call from here on. PagerDuty sometimes keeps an ended event on
+        // call anyway; the only fix is deleting its rotation, which must happen before
+        // rotations are picked for reuse below.
+        var deletedRotationIds = existing ? this._removeStillOnCallRotations(rest, scheduleId, name, eventsToEnd.length > 0) : {};
+        for (var dr = 0; dr < slots.length; dr++) {
+            if (deletedRotationIds.hasOwnProperty(slots[dr].rotationId)) { slots[dr].used = true; slots[dr].deleted = true; }
+        }
+
+        // Pair each desired event with a rotation to reuse: same event name first,
+        // then any free one; whatever is left over gets a new rotation.
+        var slotForEvent = [];
+        for (var pk = 0; pk < events.length; pk++) {
+            slotForEvent[pk] = null;
+            for (var ps = 0; ps < slots.length; ps++) {
+                if (!slots[ps].used && slots[ps].name === events[pk].name) { slots[ps].used = true; slotForEvent[pk] = slots[ps]; break; }
+            }
+        }
+        for (var pk2 = 0; pk2 < events.length; pk2++) {
+            if (slotForEvent[pk2]) continue;
+            for (var ps2 = 0; ps2 < slots.length; ps2++) {
+                if (!slots[ps2].used) { slots[ps2].used = true; slotForEvent[pk2] = slots[ps2]; break; }
             }
         }
 
@@ -3079,6 +3120,101 @@ PagerDutySync.prototype = {
         return false;
     },
 
+    // Deletes every rotation on the schedule that PagerDuty still has on call even
+    // though all of its events have ended, and returns their ids ({id: true}).
+    // Called by _upsertScheduleV3 right after it has ended every active event, when
+    // nothing on the schedule should be on call at all.
+    //
+    // Confirmed live (dev domain, 2026-11, 39 events over 3 runs): about 30% of
+    // events ended with PUT effective_until stay in GET /oncalls -- the data paging
+    // uses -- every day from the moment they were created, even though GET of the
+    // event shows effective_until in the past. Nothing about the event predicted it
+    // (members, strategy, inside/outside a shift, effective_until sent in the past
+    // or the future). final_schedule is NOT a reliable signal: it showed some of
+    // these shifts and hid others that /oncalls still listed. An ended event can't
+    // be deleted (2004 "effective_until in the past"); deleting its ROTATION clears
+    // it from both /oncalls and final_schedule. That loses the rotation's history,
+    // which beats paging someone from a stale layer.
+    //
+    // A stray /oncalls entry is matched to rotations by user: every fully-ended
+    // rotation with that user among its events' members is deleted (a person on two
+    // regions' rotations can cost a clean rotation its history too). /oncalls only
+    // reports a schedule an escalation policy targets, so this finds nothing the
+    // first time a schedule is created -- which is also the only time there is
+    // nothing to end. Rotations whose events ended in an EARLIER run are checked
+    // too (GET .../rotations lists them; GET of the schedule drops them after a
+    // while), so leftovers from before this check existed get cleaned up as well.
+    // Never throws: a failure here is logged and the sync carries on.
+    _removeStillOnCallRotations: function(rest, scheduleId, scheduleName, justEndedSomething) {
+        var deleted = {};
+        try {
+            if (justEndedSomething) this._busyWaitMs(this.STILL_ON_CALL_WAIT_MS);
+            var checkIso = new GlideDateTime().getValue().replace(' ', 'T') + 'Z';
+            var rotations = this._pdListAllV3('v3/schedules/' + scheduleId + '/rotations', 'rotations');
+            var endedRotationsByUser = {};
+            var eventNamesByRotation = {};
+            for (var r = 0; r < rotations.length; r++) {
+                var rotationEvents = rotations[r].events || [];
+                if (!rotationEvents.length) continue;
+                var anyActive = false;
+                for (var e = 0; e < rotationEvents.length; e++) {
+                    var until = rotationEvents[e].effective_until;
+                    if (!until || until > checkIso) { anyActive = true; break; }
+                }
+                if (anyActive) continue;
+                var names = {};
+                for (var e2 = 0; e2 < rotationEvents.length; e2++) {
+                    names[rotationEvents[e2].name] = true;
+                    var members = (rotationEvents[e2].assignment_strategy && rotationEvents[e2].assignment_strategy.members) || [];
+                    for (var m = 0; m < members.length; m++) {
+                        var userId = members[m].user_id;
+                        if (!userId) continue;
+                        endedRotationsByUser[userId] = endedRotationsByUser[userId] || {};
+                        endedRotationsByUser[userId][rotations[r].id] = true;
+                    }
+                }
+                var nameList = [];
+                for (var nm in names) { if (names.hasOwnProperty(nm)) nameList.push(nm); }
+                eventNamesByRotation[rotations[r].id] = nameList;
+            }
+            var anyEnded = false;
+            for (var rid in eventNamesByRotation) { if (eventNamesByRotation.hasOwnProperty(rid)) { anyEnded = true; break; } }
+            if (!anyEnded) return deleted;
+
+            var untilIso = this._addSecondsToUtcIso(checkIso, this.STILL_ON_CALL_LOOKAHEAD_DAYS * 86400);
+            var oncalls = this._pdListAllV3('oncalls?schedule_ids%5B%5D=' + scheduleId + '&since=' + checkIso + '&until=' + untilIso, 'oncalls');
+            var strayUsers = {};
+            for (var o = 0; o < oncalls.length; o++) {
+                var oncallUser = oncalls[o].user && oncalls[o].user.id;
+                if (oncallUser && endedRotationsByUser.hasOwnProperty(oncallUser)) strayUsers[oncallUser] = true;
+            }
+            var toDelete = [];
+            for (var su in strayUsers) {
+                if (!strayUsers.hasOwnProperty(su)) continue;
+                for (var rotId in endedRotationsByUser[su]) {
+                    if (endedRotationsByUser[su].hasOwnProperty(rotId) && !deleted.hasOwnProperty(rotId)) { deleted[rotId] = true; toDelete.push(rotId); }
+                }
+            }
+            if (!toDelete.length) return deleted;
+
+            this._deleteUpcomingOverridesOnRotations(rest, scheduleId, scheduleName, toDelete, checkIso);
+            for (var d = 0; d < toDelete.length; d++) {
+                var users = [];
+                for (var u in strayUsers) {
+                    if (strayUsers.hasOwnProperty(u) && endedRotationsByUser[u][toDelete[d]]) users.push(u);
+                }
+                this._logEvent('warn', 'ended_event_still_on_call', {schedule: scheduleName, rotation: toDelete[d],
+                    events: eventNamesByRotation[toDelete[d]].join(', '), on_call_users: users.join(',')},
+                    'PagerDuty still has this ended event on call; deleting its rotation (its past shifts are lost)');
+                this._v3DeleteIfPresent(rest, 'v3/schedules/' + scheduleId + '/rotations/' + toDelete[d]);
+            }
+        } catch (checkError) {
+            this._log('warn', 'PagerDutySync: could not check "' + scheduleName + '" for ended events PagerDuty still has on call (' +
+                checkError + '); carrying on without that check');
+        }
+        return deleted;
+    },
+
     // Deletes the not-yet-finished overrides that belong to the given rotations. Must
     // run BEFORE those rotations are deleted: PagerDuty keeps an override after its
     // rotation is deleted but then refuses to delete it (404 "Rotation Not Found").
@@ -3252,7 +3388,7 @@ PagerDutySync.prototype = {
                     type: 'escalation_policy',
                     name: this._syncedName(epName),
                     description: this.SYNCED_DESCRIPTION,
-                    num_loops: this.NUM_LOOPS,
+                    num_loops: this._numLoops(),
                     escalation_rules: rules
                 }
             };
@@ -3262,45 +3398,38 @@ PagerDutySync.prototype = {
 
     // follow_the_sun: one EP per GROUP, each level a single v3 schedule made of one
     // event per region (was: one schedule made of one restricted layer per region).
-    // Levels are grouped and sequenced by rosterRow.order -- the field ServiceNow
-    // itself uses for escalation sequencing -- rather than by matching each region's
-    // roster role name against a hardcoded label list. This generalizes to any
-    // team's naming convention for free, but it does assume `order` is assigned
-    // consistently across regions for the same logical tier (e.g. every region's
-    // "first responder" roster row really does carry the same order value) --
-    // worth confirming against real data; see README.md "Known gaps". The
-    // canonicalized role name is still used, but only for the schedule's display
-    // name -- that's cosmetic, not load-bearing for correctness.
+    // A roster's level is its POSITION among its own rota's rosters, sorted by
+    // rosterRow.order (_followTheSunLevels) -- not the raw order value. ServiceNow
+    // only uses order to sequence the rosters WITHIN a rota, and rotas whose
+    // coverage overlaps are on call at the same time, each starting at its own
+    // first roster. Grouping by raw order put an overlapping rota's only roster
+    // (Major Incident (Global)'s "Escalations 1", order 700, meant as an extra
+    // primary) into a fifth level of its own instead of level 1. For rotas whose
+    // order values line up (100/200/300/...), which is every other group exported
+    // so far, position and order give identical levels. The canonicalized role name
+    // is used only for the schedule's display name (_followTheSunScheduleName).
     _buildFollowTheSunEscalationPolicy: function(groupName, snow, coverageWindows, asOf, dryRun, collected) {
         var emailToId = this._emailToIdCache || (this._emailToIdCache = this._pdGetAllUsers());
         var rotas = snow.rotasForGroup();
 
-        var levels = {}; // order -> [{rosterRow, rotaRow}, ...]
-        for (var i = 0; i < rotas.length; i++) {
-            var rotaRow = rotas[i];
-            var rosterRows = snow.rosterByRotaSysId[rotaRow.sys_id] || [];
-            for (var j = 0; j < rosterRows.length; j++) {
-                var orderNum = this._parseOrder(rosterRows[j].order);
-                levels[orderNum] = levels[orderNum] || [];
-                levels[orderNum].push({rosterRow: rosterRows[j], rotaRow: rotaRow});
-            }
-        }
+        var levels = this._followTheSunLevels(rotas, snow); // level number (1-based) -> [{rosterRow, rotaRow}, ...]
 
         this._warnIfWindowsDontTile(groupName, rotas, coverageWindows);
         this._warnIfOrderLevelsDisagreeOnName(groupName, levels);
 
-        var orderKeys = [];
-        for (var order in levels) { if (levels.hasOwnProperty(order)) orderKeys.push(parseInt(order, 10)); }
-        orderKeys.sort(function(a, b) { return a - b; });
+        var levelKeys = [];
+        for (var level in levels) { if (levels.hasOwnProperty(level)) levelKeys.push(parseInt(level, 10)); }
+        levelKeys.sort(function(a, b) { return a - b; });
 
         var rules = [];
-        for (var k = 0; k < orderKeys.length; k++) {
-            var entries = levels[orderKeys[k]];
+        var usedScheduleNames = {};
+        for (var k = 0; k < levelKeys.length; k++) {
+            var entries = levels[levelKeys[k]];
             var levelLabel = this._pickLevelLabel(entries);
             var levelRosterRows = [];
             for (var le = 0; le < entries.length; le++) levelRosterRows.push(entries[le].rosterRow);
             if (!this._anyRosterHasActiveMembers(levelRosterRows, snow, asOf)) {
-                this._logEvent('warn', 'level_skipped', {group: groupName, order: orderKeys[k], level: levelLabel,
+                this._logEvent('warn', 'level_skipped', {group: groupName, level_number: levelKeys[k], level: levelLabel,
                     rosters: this._describeRosters(levelRosterRows, snow), reason: 'no_active_members'});
                 continue;
             }
@@ -3323,7 +3452,7 @@ PagerDutySync.prototype = {
                 maxDelay = Math.max(maxDelay, this._parseDelayMinutes(rosterRow.time_before_escalation));
             }
 
-            var scheduleName = this._syncedName(groupName + ' - ' + levelLabel);
+            var scheduleName = this._followTheSunScheduleName(groupName, levelLabel, levelKeys[k], usedScheduleNames);
             var scheduleId = this._upsertScheduleV3(scheduleName, targetTz, this.SYNCED_DESCRIPTION, events, dryRun, collected);
             rules.push({
                 escalation_delay_in_minutes: maxDelay,
@@ -3345,7 +3474,7 @@ PagerDutySync.prototype = {
                 type: 'escalation_policy',
                 name: this._syncedName(groupName),
                 description: this.SYNCED_DESCRIPTION,
-                num_loops: this.NUM_LOOPS,
+                num_loops: this._numLoops(),
                 escalation_rules: rules
             }
         };
@@ -3363,6 +3492,46 @@ PagerDutySync.prototype = {
     // side effect) tends to pick the "right" name even when one region's order value
     // is itself wrong (see _warnIfOrderLevelsDisagreeOnName, which still separately
     // flags that case rather than silently absorbing it here).
+    // Level number (1-based) -> [{rosterRow, rotaRow}, ...]: each rota's rosters sorted
+    // by order, the first one at level 1, the second at level 2, and so on. Rosters
+    // with no member in force were already dropped (_dropEmptyRosters), so a gap in
+    // one rota's order values doesn't leave an empty level for it. Sorting is stable
+    // across ties only as far as Array.sort is; two rosters in ONE rota sharing an
+    // order value is ambiguous in ServiceNow too.
+    _followTheSunLevels: function(rotas, snow) {
+        var self = this;
+        var levels = {};
+        for (var i = 0; i < rotas.length; i++) {
+            var rosterRows = (snow.rosterByRotaSysId[rotas[i].sys_id] || []).slice();
+            rosterRows.sort(function(a, b) { return self._parseOrder(a.order) - self._parseOrder(b.order); });
+            for (var j = 0; j < rosterRows.length; j++) {
+                var levelNumber = j + 1;
+                levels[levelNumber] = levels[levelNumber] || [];
+                levels[levelNumber].push({rosterRow: rosterRows[j], rotaRow: rotas[i]});
+            }
+        }
+        return levels;
+    },
+
+    // "<prefix><group> - <label>", unless an earlier level of this policy already
+    // took that name, in which case " (level N)" is appended. Two levels upserting
+    // the same schedule name is not cosmetic: the second upsert finds the first
+    // one's schedule, ends its events and replaces them, and both rules then
+    // target one schedule (seen live: "Escalations 1 - Primary" wiped out Major
+    // Incident (Global)'s real Primary level). The first level to claim a name
+    // keeps it, so existing schedules aren't renamed.
+    _followTheSunScheduleName: function(groupName, levelLabel, levelNumber, usedScheduleNames) {
+        var name = this._syncedName(groupName + ' - ' + levelLabel);
+        if (usedScheduleNames.hasOwnProperty(name)) {
+            var distinct = this._syncedName(groupName + ' - ' + levelLabel + ' (level ' + levelNumber + ')');
+            this._logEvent('warn', 'schedule_name_collision', {group: groupName, level_number: levelNumber, label: levelLabel,
+                schedule: distinct}, 'an earlier level already uses "' + name + '"');
+            name = distinct;
+        }
+        usedScheduleNames[name] = true;
+        return name;
+    },
+
     _pickLevelLabel: function(entries) {
         var votes = {};
         for (var i = 0; i < entries.length; i++) {
@@ -3379,22 +3548,21 @@ PagerDutySync.prototype = {
         return winner;
     },
 
-    // Order is the mechanism follow-the-sun grouping actually relies on now (see
-    // _buildFollowTheSunEscalationPolicy), but that's only correct if every region
-    // really does use the same order value for the same logical tier. This is a
-    // sanity check on that assumption, not a correction to it: if two regions land
-    // in the same order-grouped level but canonicalize to different role names, log
-    // it loudly -- that's either a real data problem (an order value on one region's
-    // roster needs fixing in cmn_rota_roster) or, less likely, an intentional
+    // Follow-the-sun levels group each rota's Nth roster together (see
+    // _followTheSunLevels), which assumes every region's Nth roster is the same
+    // logical tier. This is a sanity check on that assumption, not a correction to
+    // it: if one level holds rosters whose role names canonicalize differently, log
+    // it loudly -- that's either a real data problem (a roster's order value in
+    // cmn_rota_roster puts it in the wrong position in its rota) or an intentional
     // structure this grouping doesn't handle well. Cosmetic typos already covered by
     // ROLE_CANONICALIZATION don't trigger this (they canonicalize to the same name),
     // only a genuine mismatch does -- this exact scenario was found on a real
-    // instance (Global NoSQL ADMIN's EMEA region has order=200 -> "Regional DBA
-    // Manager" while every other region uses order=200 -> "Secondary").
+    // instance (Global NoSQL ADMIN's EMEA region has "Regional DBA Manager" as its
+    // second roster while every other region has "Secondary").
     _warnIfOrderLevelsDisagreeOnName: function(groupName, levels) {
-        for (var order in levels) {
-            if (!levels.hasOwnProperty(order)) continue;
-            var entries = levels[order];
+        for (var level in levels) {
+            if (!levels.hasOwnProperty(level)) continue;
+            var entries = levels[level];
             var namesSeen = {};
             for (var i = 0; i < entries.length; i++) {
                 namesSeen[this._canonicalizeRole(entries[i].rosterRow.name)] = true;
@@ -3402,9 +3570,9 @@ PagerDutySync.prototype = {
             var distinctNames = [];
             for (var n in namesSeen) { if (namesSeen.hasOwnProperty(n)) distinctNames.push(n); }
             if (distinctNames.length > 1) {
-                this._log('warn', '"' + groupName + '" order=' + order + ' groups regions with different role names [' +
-                    distinctNames.join(', ') + '] into the same escalation rule/schedule because they share ' +
-                    'this order value. If that\'s not intended, fix the order value on the mismatched roster ' +
+                this._log('warn', '"' + groupName + '" level ' + level + ' groups regions with different role names [' +
+                    distinctNames.join(', ') + '] into the same escalation rule/schedule because each is roster #' + level +
+                    ' (by order) in its rota. If that\'s not intended, fix the order value on the mismatched roster ' +
                     'row(s) in cmn_rota_roster.');
             }
         }
@@ -3518,7 +3686,7 @@ PagerDutySync.prototype = {
                 name: this._syncedName(groupName),
                 description: this.SYNCED_DESCRIPTION + ' NEEDS REVIEW: this group did not fit a clean follow-the-sun ' +
                     'shape (see PagerDutySync log for the reason), so this policy is a best-effort approximation.',
-                num_loops: this.NUM_LOOPS,
+                num_loops: this._numLoops(),
                 escalation_rules: rules
             }
         };
@@ -3775,6 +3943,655 @@ PagerDutySync.prototype = {
         }
         return {identicalGroups: identicalGroups, remaining: remaining};
     },
+
+    // BEGIN GENERATED TIME ZONE TABLES
+    // Do not edit by hand: regenerate with `java tz/BuildTzMapping.java` (see that file and tz/mapping.tsv).
+    // Generated from 632 Java/ServiceNow time zone IDs and 141 PagerDuty zones, tzdata 2026e: {alias=24, approx_dst_dates=11, approx_offset=20, link=211, native=141, same_rules=225}.
+    // ServiceNow ID -> PagerDuty zone with identical offsets and DST rules (2025-2039).
+    TZ_CANONICAL_ALIASES: {
+        'ACT': 'Australia/Darwin',
+        'AET': 'Australia/Sydney',
+        'AGT': 'America/Argentina/Buenos_Aires',
+        'ART': 'Africa/Cairo',
+        'AST': 'America/Juneau',
+        'Africa/Abidjan': 'Etc/UTC',
+        'Africa/Accra': 'Etc/UTC',
+        'Africa/Addis_Ababa': 'Africa/Nairobi',
+        'Africa/Asmara': 'Africa/Nairobi',
+        'Africa/Asmera': 'Africa/Nairobi',
+        'Africa/Bamako': 'Etc/UTC',
+        'Africa/Bangui': 'Africa/Algiers',
+        'Africa/Banjul': 'Etc/UTC',
+        'Africa/Bissau': 'Africa/Monrovia',
+        'Africa/Blantyre': 'Africa/Johannesburg',
+        'Africa/Brazzaville': 'Africa/Algiers',
+        'Africa/Bujumbura': 'Africa/Johannesburg',
+        'Africa/Ceuta': 'Europe/Berlin',
+        'Africa/Conakry': 'Etc/UTC',
+        'Africa/Dakar': 'Etc/UTC',
+        'Africa/Dar_es_Salaam': 'Africa/Nairobi',
+        'Africa/Djibouti': 'Africa/Nairobi',
+        'Africa/Douala': 'Africa/Algiers',
+        'Africa/El_Aaiun': 'Africa/Casablanca',
+        'Africa/Freetown': 'Etc/UTC',
+        'Africa/Gaborone': 'Africa/Johannesburg',
+        'Africa/Juba': 'Africa/Johannesburg',
+        'Africa/Kampala': 'Africa/Nairobi',
+        'Africa/Khartoum': 'Africa/Johannesburg',
+        'Africa/Kigali': 'Africa/Johannesburg',
+        'Africa/Kinshasa': 'Africa/Algiers',
+        'Africa/Lagos': 'Africa/Algiers',
+        'Africa/Libreville': 'Africa/Algiers',
+        'Africa/Lome': 'Etc/UTC',
+        'Africa/Luanda': 'Africa/Algiers',
+        'Africa/Lubumbashi': 'Africa/Johannesburg',
+        'Africa/Lusaka': 'Africa/Johannesburg',
+        'Africa/Malabo': 'Africa/Algiers',
+        'Africa/Maputo': 'Africa/Johannesburg',
+        'Africa/Maseru': 'Africa/Johannesburg',
+        'Africa/Mbabane': 'Africa/Johannesburg',
+        'Africa/Mogadishu': 'Africa/Nairobi',
+        'Africa/Ndjamena': 'Africa/Algiers',
+        'Africa/Niamey': 'Africa/Algiers',
+        'Africa/Nouakchott': 'Etc/UTC',
+        'Africa/Ouagadougou': 'Etc/UTC',
+        'Africa/Porto-Novo': 'Africa/Algiers',
+        'Africa/Sao_Tome': 'Africa/Monrovia',
+        'Africa/Timbuktu': 'Etc/UTC',
+        'Africa/Tripoli': 'Africa/Johannesburg',
+        'Africa/Tunis': 'Africa/Algiers',
+        'Africa/Windhoek': 'Africa/Johannesburg',
+        'America/Anchorage': 'America/Juneau',
+        'America/Anguilla': 'America/La_Paz',
+        'America/Antigua': 'America/La_Paz',
+        'America/Araguaina': 'America/Sao_Paulo',
+        'America/Argentina/Catamarca': 'America/Sao_Paulo',
+        'America/Argentina/ComodRivadavia': 'America/Sao_Paulo',
+        'America/Argentina/Cordoba': 'America/Sao_Paulo',
+        'America/Argentina/Jujuy': 'America/Sao_Paulo',
+        'America/Argentina/La_Rioja': 'America/Sao_Paulo',
+        'America/Argentina/Mendoza': 'America/Sao_Paulo',
+        'America/Argentina/Rio_Gallegos': 'America/Sao_Paulo',
+        'America/Argentina/Salta': 'America/Sao_Paulo',
+        'America/Argentina/San_Juan': 'America/Sao_Paulo',
+        'America/Argentina/San_Luis': 'America/Sao_Paulo',
+        'America/Argentina/Tucuman': 'America/Sao_Paulo',
+        'America/Argentina/Ushuaia': 'America/Sao_Paulo',
+        'America/Aruba': 'America/La_Paz',
+        'America/Asuncion': 'America/Sao_Paulo',
+        'America/Atikokan': 'America/Bogota',
+        'America/Bahia': 'America/Sao_Paulo',
+        'America/Bahia_Banderas': 'America/Mexico_City',
+        'America/Barbados': 'America/Caracas',
+        'America/Belem': 'America/Sao_Paulo',
+        'America/Belize': 'America/Mexico_City',
+        'America/Blanc-Sablon': 'America/La_Paz',
+        'America/Boa_Vista': 'America/Caracas',
+        'America/Boise': 'America/Denver',
+        'America/Buenos_Aires': 'America/Argentina/Buenos_Aires',
+        'America/Cambridge_Bay': 'America/Denver',
+        'America/Campo_Grande': 'America/Caracas',
+        'America/Cancun': 'America/Bogota',
+        'America/Catamarca': 'America/Sao_Paulo',
+        'America/Cayenne': 'America/Sao_Paulo',
+        'America/Cayman': 'America/Bogota',
+        'America/Ciudad_Juarez': 'America/Denver',
+        'America/Coral_Harbour': 'America/Bogota',
+        'America/Cordoba': 'America/Sao_Paulo',
+        'America/Costa_Rica': 'America/Mexico_City',
+        'America/Coyhaique': 'America/Sao_Paulo',
+        'America/Creston': 'America/Phoenix',
+        'America/Curacao': 'America/La_Paz',
+        'America/Danmarkshavn': 'Etc/UTC',
+        'America/Dawson': 'America/Phoenix',
+        'America/Dawson_Creek': 'America/Phoenix',
+        'America/Detroit': 'America/New_York',
+        'America/Dominica': 'America/La_Paz',
+        'America/Eirunepe': 'America/Bogota',
+        'America/El_Salvador': 'America/Mexico_City',
+        'America/Ensenada': 'America/Tijuana',
+        'America/Fort_Nelson': 'America/Phoenix',
+        'America/Fort_Wayne': 'America/Indiana/Indianapolis',
+        'America/Fortaleza': 'America/Sao_Paulo',
+        'America/Glace_Bay': 'America/Halifax',
+        'America/Goose_Bay': 'America/Halifax',
+        'America/Grand_Turk': 'America/New_York',
+        'America/Grenada': 'America/La_Paz',
+        'America/Guadeloupe': 'America/La_Paz',
+        'America/Guayaquil': 'America/Bogota',
+        'America/Hermosillo': 'America/Phoenix',
+        'America/Indiana/Knox': 'America/Chicago',
+        'America/Indiana/Marengo': 'America/New_York',
+        'America/Indiana/Petersburg': 'America/New_York',
+        'America/Indiana/Tell_City': 'America/Chicago',
+        'America/Indiana/Vevay': 'America/New_York',
+        'America/Indiana/Vincennes': 'America/New_York',
+        'America/Indiana/Winamac': 'America/New_York',
+        'America/Indianapolis': 'America/Indiana/Indianapolis',
+        'America/Iqaluit': 'America/New_York',
+        'America/Jamaica': 'America/Bogota',
+        'America/Jujuy': 'America/Sao_Paulo',
+        'America/Kentucky/Louisville': 'America/New_York',
+        'America/Kentucky/Monticello': 'America/New_York',
+        'America/Knox_IN': 'America/Chicago',
+        'America/Kralendijk': 'America/La_Paz',
+        'America/Louisville': 'America/New_York',
+        'America/Lower_Princes': 'America/La_Paz',
+        'America/Maceio': 'America/Sao_Paulo',
+        'America/Managua': 'America/Mexico_City',
+        'America/Manaus': 'America/Caracas',
+        'America/Marigot': 'America/La_Paz',
+        'America/Martinique': 'America/Caracas',
+        'America/Matamoros': 'America/Chicago',
+        'America/Mendoza': 'America/Sao_Paulo',
+        'America/Menominee': 'America/Chicago',
+        'America/Merida': 'America/Mexico_City',
+        'America/Metlakatla': 'America/Juneau',
+        'America/Moncton': 'America/Halifax',
+        'America/Montreal': 'America/New_York',
+        'America/Montserrat': 'America/La_Paz',
+        'America/Nassau': 'America/New_York',
+        'America/Nipigon': 'America/New_York',
+        'America/Nome': 'America/Juneau',
+        'America/Noronha': 'Atlantic/South_Georgia',
+        'America/North_Dakota/Beulah': 'America/Chicago',
+        'America/North_Dakota/Center': 'America/Chicago',
+        'America/North_Dakota/New_Salem': 'America/Chicago',
+        'America/Nuuk': 'America/Godthab',
+        'America/Ojinaga': 'America/Chicago',
+        'America/Panama': 'America/Bogota',
+        'America/Pangnirtung': 'America/New_York',
+        'America/Paramaribo': 'America/Sao_Paulo',
+        'America/Port-au-Prince': 'America/New_York',
+        'America/Port_of_Spain': 'America/La_Paz',
+        'America/Porto_Acre': 'America/Bogota',
+        'America/Porto_Velho': 'America/Caracas',
+        'America/Punta_Arenas': 'America/Sao_Paulo',
+        'America/Rainy_River': 'America/Winnipeg',
+        'America/Rankin_Inlet': 'America/Chicago',
+        'America/Recife': 'America/Sao_Paulo',
+        'America/Resolute': 'America/Chicago',
+        'America/Rio_Branco': 'America/Bogota',
+        'America/Rosario': 'America/Sao_Paulo',
+        'America/Santa_Isabel': 'America/Tijuana',
+        'America/Santarem': 'America/Sao_Paulo',
+        'America/Santo_Domingo': 'America/Caracas',
+        'America/Scoresbysund': 'America/Godthab',
+        'America/Shiprock': 'America/Denver',
+        'America/Sitka': 'America/Juneau',
+        'America/St_Barthelemy': 'America/La_Paz',
+        'America/St_Kitts': 'America/La_Paz',
+        'America/St_Lucia': 'America/La_Paz',
+        'America/St_Thomas': 'America/La_Paz',
+        'America/St_Vincent': 'America/La_Paz',
+        'America/Swift_Current': 'America/Mexico_City',
+        'America/Tegucigalpa': 'America/Mexico_City',
+        'America/Thule': 'America/Halifax',
+        'America/Thunder_Bay': 'America/New_York',
+        'America/Toronto': 'America/New_York',
+        'America/Tortola': 'America/La_Paz',
+        'America/Virgin': 'America/La_Paz',
+        'America/Whitehorse': 'America/Phoenix',
+        'America/Yakutat': 'America/Juneau',
+        'America/Yellowknife': 'America/Edmonton',
+        'Antarctica/Casey': 'Asia/Singapore',
+        'Antarctica/Davis': 'Asia/Bangkok',
+        'Antarctica/DumontDUrville': 'Pacific/Port_Moresby',
+        'Antarctica/Macquarie': 'Australia/Sydney',
+        'Antarctica/Mawson': 'Asia/Almaty',
+        'Antarctica/McMurdo': 'Pacific/Auckland',
+        'Antarctica/Palmer': 'America/Sao_Paulo',
+        'Antarctica/Rothera': 'America/Sao_Paulo',
+        'Antarctica/South_Pole': 'Pacific/Auckland',
+        'Antarctica/Syowa': 'Africa/Nairobi',
+        'Antarctica/Vostok': 'Asia/Almaty',
+        'Arctic/Longyearbyen': 'Europe/Berlin',
+        'Asia/Aden': 'Asia/Kuwait',
+        'Asia/Amman': 'Asia/Baghdad',
+        'Asia/Anadyr': 'Asia/Kamchatka',
+        'Asia/Aqtau': 'Asia/Almaty',
+        'Asia/Aqtobe': 'Asia/Almaty',
+        'Asia/Ashgabat': 'Asia/Almaty',
+        'Asia/Ashkhabad': 'Asia/Almaty',
+        'Asia/Atyrau': 'Asia/Almaty',
+        'Asia/Bahrain': 'Asia/Baghdad',
+        'Asia/Barnaul': 'Asia/Bangkok',
+        'Asia/Bishkek': 'Asia/Dhaka',
+        'Asia/Brunei': 'Asia/Singapore',
+        'Asia/Calcutta': 'Asia/Kolkata',
+        'Asia/Chita': 'Asia/Tokyo',
+        'Asia/Choibalsan': 'Asia/Ulaanbaatar',
+        'Asia/Chungking': 'Asia/Shanghai',
+        'Asia/Dacca': 'Asia/Dhaka',
+        'Asia/Damascus': 'Asia/Baghdad',
+        'Asia/Dili': 'Asia/Tokyo',
+        'Asia/Dubai': 'Asia/Muscat',
+        'Asia/Dushanbe': 'Asia/Almaty',
+        'Asia/Famagusta': 'Europe/Athens',
+        'Asia/Harbin': 'Asia/Shanghai',
+        'Asia/Ho_Chi_Minh': 'Asia/Bangkok',
+        'Asia/Hovd': 'Asia/Bangkok',
+        'Asia/Istanbul': 'Europe/Istanbul',
+        'Asia/Jayapura': 'Asia/Tokyo',
+        'Asia/Kashgar': 'Asia/Urumqi',
+        'Asia/Katmandu': 'Asia/Kathmandu',
+        'Asia/Khandyga': 'Asia/Tokyo',
+        'Asia/Kuching': 'Asia/Singapore',
+        'Asia/Macao': 'Asia/Hong_Kong',
+        'Asia/Macau': 'Asia/Hong_Kong',
+        'Asia/Makassar': 'Asia/Singapore',
+        'Asia/Manila': 'Asia/Singapore',
+        'Asia/Nicosia': 'Europe/Athens',
+        'Asia/Novokuznetsk': 'Asia/Bangkok',
+        'Asia/Omsk': 'Asia/Dhaka',
+        'Asia/Oral': 'Asia/Almaty',
+        'Asia/Phnom_Penh': 'Asia/Bangkok',
+        'Asia/Pontianak': 'Asia/Bangkok',
+        'Asia/Pyongyang': 'Asia/Tokyo',
+        'Asia/Qatar': 'Asia/Baghdad',
+        'Asia/Qostanay': 'Asia/Almaty',
+        'Asia/Qyzylorda': 'Asia/Almaty',
+        'Asia/Saigon': 'Asia/Bangkok',
+        'Asia/Sakhalin': 'Asia/Magadan',
+        'Asia/Samarkand': 'Asia/Almaty',
+        'Asia/Tel_Aviv': 'Asia/Jerusalem',
+        'Asia/Thimbu': 'Asia/Dhaka',
+        'Asia/Thimphu': 'Asia/Dhaka',
+        'Asia/Tomsk': 'Asia/Bangkok',
+        'Asia/Ujung_Pandang': 'Asia/Singapore',
+        'Asia/Ulan_Bator': 'Asia/Ulaanbaatar',
+        'Asia/Ust-Nera': 'Asia/Vladivostok',
+        'Asia/Vientiane': 'Asia/Bangkok',
+        'Asia/Yangon': 'Asia/Rangoon',
+        'Atlantic/Bermuda': 'America/Halifax',
+        'Atlantic/Canary': 'Europe/London',
+        'Atlantic/Faeroe': 'Europe/London',
+        'Atlantic/Faroe': 'Europe/London',
+        'Atlantic/Jan_Mayen': 'Europe/Berlin',
+        'Atlantic/Madeira': 'Europe/London',
+        'Atlantic/Reykjavik': 'Etc/UTC',
+        'Atlantic/St_Helena': 'Etc/UTC',
+        'Atlantic/Stanley': 'America/Sao_Paulo',
+        'Australia/ACT': 'Australia/Sydney',
+        'Australia/Broken_Hill': 'Australia/Adelaide',
+        'Australia/Currie': 'Australia/Hobart',
+        'Australia/Lindeman': 'Australia/Brisbane',
+        'Australia/NSW': 'Australia/Sydney',
+        'Australia/North': 'Australia/Darwin',
+        'Australia/Queensland': 'Australia/Brisbane',
+        'Australia/South': 'Australia/Adelaide',
+        'Australia/Tasmania': 'Australia/Hobart',
+        'Australia/Victoria': 'Australia/Melbourne',
+        'Australia/West': 'Australia/Perth',
+        'Australia/Yancowinna': 'Australia/Adelaide',
+        'BET': 'America/Sao_Paulo',
+        'BST': 'Asia/Dhaka',
+        'Brazil/Acre': 'America/Bogota',
+        'Brazil/DeNoronha': 'Atlantic/South_Georgia',
+        'Brazil/East': 'America/Sao_Paulo',
+        'Brazil/West': 'America/Caracas',
+        'CAT': 'Africa/Harare',
+        'CET': 'Europe/Amsterdam',
+        'CNT': 'America/St_Johns',
+        'CST': 'America/Chicago',
+        'CST6CDT': 'America/Chicago',
+        'CTT': 'Asia/Shanghai',
+        'Canada/Atlantic': 'America/Halifax',
+        'Canada/Central': 'America/Winnipeg',
+        'Canada/Eastern': 'America/New_York',
+        'Canada/Mountain': 'America/Edmonton',
+        'Canada/Newfoundland': 'America/St_Johns',
+        'Canada/Pacific': 'America/Vancouver',
+        'Canada/Saskatchewan': 'America/Regina',
+        'Canada/Yukon': 'America/Phoenix',
+        'Chile/Continental': 'America/Santiago',
+        'EAT': 'Africa/Nairobi',
+        'ECT': 'Europe/Paris',
+        'EET': 'Europe/Athens',
+        'EST': 'America/Bogota',
+        'EST5EDT': 'America/New_York',
+        'Egypt': 'Africa/Cairo',
+        'Eire': 'Europe/London',
+        'Etc/GMT': 'Etc/UTC',
+        'Etc/GMT+0': 'Etc/UTC',
+        'Etc/GMT+1': 'Atlantic/Cape_Verde',
+        'Etc/GMT+10': 'Pacific/Honolulu',
+        'Etc/GMT+11': 'Pacific/Midway',
+        'Etc/GMT+2': 'Atlantic/South_Georgia',
+        'Etc/GMT+3': 'America/Sao_Paulo',
+        'Etc/GMT+4': 'America/La_Paz',
+        'Etc/GMT+5': 'America/Bogota',
+        'Etc/GMT+6': 'America/Regina',
+        'Etc/GMT+7': 'America/Phoenix',
+        'Etc/GMT-0': 'Etc/UTC',
+        'Etc/GMT-1': 'Africa/Algiers',
+        'Etc/GMT-10': 'Pacific/Port_Moresby',
+        'Etc/GMT-11': 'Pacific/Guadalcanal',
+        'Etc/GMT-12': 'Pacific/Majuro',
+        'Etc/GMT-13': 'Pacific/Apia',
+        'Etc/GMT-2': 'Africa/Johannesburg',
+        'Etc/GMT-3': 'Africa/Nairobi',
+        'Etc/GMT-4': 'Asia/Muscat',
+        'Etc/GMT-5': 'Asia/Almaty',
+        'Etc/GMT-6': 'Asia/Urumqi',
+        'Etc/GMT-7': 'Asia/Bangkok',
+        'Etc/GMT-8': 'Asia/Singapore',
+        'Etc/GMT-9': 'Asia/Tokyo',
+        'Etc/GMT0': 'Etc/UTC',
+        'Etc/Greenwich': 'Etc/UTC',
+        'Etc/UCT': 'Etc/UTC',
+        'Etc/Universal': 'Etc/UTC',
+        'Etc/Zulu': 'Etc/UTC',
+        'Europe/Andorra': 'Europe/Berlin',
+        'Europe/Astrakhan': 'Europe/Samara',
+        'Europe/Belfast': 'Europe/London',
+        'Europe/Busingen': 'Europe/Zurich',
+        'Europe/Chisinau': 'Europe/Athens',
+        'Europe/Gibraltar': 'Europe/Berlin',
+        'Europe/Guernsey': 'Europe/London',
+        'Europe/Isle_of_Man': 'Europe/London',
+        'Europe/Jersey': 'Europe/London',
+        'Europe/Kirov': 'Europe/Istanbul',
+        'Europe/Kyiv': 'Europe/Kiev',
+        'Europe/Luxembourg': 'Europe/Amsterdam',
+        'Europe/Malta': 'Europe/Berlin',
+        'Europe/Mariehamn': 'Europe/Helsinki',
+        'Europe/Monaco': 'Europe/Paris',
+        'Europe/Nicosia': 'Europe/Athens',
+        'Europe/Oslo': 'Europe/Berlin',
+        'Europe/Podgorica': 'Europe/Belgrade',
+        'Europe/San_Marino': 'Europe/Rome',
+        'Europe/Saratov': 'Europe/Samara',
+        'Europe/Simferopol': 'Europe/Istanbul',
+        'Europe/Tirane': 'Europe/Berlin',
+        'Europe/Tiraspol': 'Europe/Athens',
+        'Europe/Ulyanovsk': 'Europe/Samara',
+        'Europe/Uzhgorod': 'Europe/Kiev',
+        'Europe/Vaduz': 'Europe/Zurich',
+        'Europe/Vatican': 'Europe/Rome',
+        'Europe/Zaporozhye': 'Europe/Kiev',
+        'GB': 'Europe/London',
+        'GB-Eire': 'Europe/London',
+        'GMT': 'Etc/UTC',
+        'GMT0': 'Etc/UTC',
+        'Greenwich': 'Etc/UTC',
+        'HST': 'Pacific/Honolulu',
+        'Hongkong': 'Asia/Hong_Kong',
+        'IET': 'America/Indiana/Indianapolis',
+        'IST': 'Asia/Kolkata',
+        'Iceland': 'Etc/UTC',
+        'Indian/Antananarivo': 'Africa/Nairobi',
+        'Indian/Chagos': 'Asia/Dhaka',
+        'Indian/Christmas': 'Asia/Bangkok',
+        'Indian/Cocos': 'Asia/Rangoon',
+        'Indian/Comoro': 'Africa/Nairobi',
+        'Indian/Kerguelen': 'Asia/Almaty',
+        'Indian/Mahe': 'Asia/Muscat',
+        'Indian/Maldives': 'Asia/Almaty',
+        'Indian/Mauritius': 'Asia/Muscat',
+        'Indian/Mayotte': 'Africa/Nairobi',
+        'Indian/Reunion': 'Asia/Muscat',
+        'Iran': 'Asia/Tehran',
+        'Israel': 'Asia/Jerusalem',
+        'JST': 'Asia/Tokyo',
+        'Jamaica': 'America/Bogota',
+        'Japan': 'Asia/Tokyo',
+        'Kwajalein': 'Asia/Kamchatka',
+        'Libya': 'Africa/Johannesburg',
+        'MET': 'Europe/Amsterdam',
+        'MIT': 'Pacific/Apia',
+        'MST': 'America/Phoenix',
+        'MST7MDT': 'America/Denver',
+        'Mexico/BajaNorte': 'America/Tijuana',
+        'Mexico/BajaSur': 'America/Mazatlan',
+        'Mexico/General': 'America/Mexico_City',
+        'NET': 'Asia/Yerevan',
+        'NST': 'Pacific/Auckland',
+        'NZ': 'Pacific/Auckland',
+        'NZ-CHAT': 'Pacific/Chatham',
+        'Navajo': 'America/Denver',
+        'PLT': 'Asia/Karachi',
+        'PNT': 'America/Phoenix',
+        'PRC': 'Asia/Shanghai',
+        'PRT': 'America/Puerto_Rico',
+        'PST': 'America/Los_Angeles',
+        'PST8PDT': 'America/Los_Angeles',
+        'Pacific/Bougainville': 'Pacific/Guadalcanal',
+        'Pacific/Chuuk': 'Pacific/Port_Moresby',
+        'Pacific/Efate': 'Pacific/Guadalcanal',
+        'Pacific/Enderbury': 'Pacific/Apia',
+        'Pacific/Funafuti': 'Pacific/Majuro',
+        'Pacific/Galapagos': 'America/Mexico_City',
+        'Pacific/Johnston': 'Pacific/Honolulu',
+        'Pacific/Kanton': 'Pacific/Apia',
+        'Pacific/Kosrae': 'Pacific/Guadalcanal',
+        'Pacific/Kwajalein': 'Pacific/Fiji',
+        'Pacific/Nauru': 'Pacific/Fiji',
+        'Pacific/Niue': 'Pacific/Midway',
+        'Pacific/Palau': 'Asia/Tokyo',
+        'Pacific/Pohnpei': 'Pacific/Guadalcanal',
+        'Pacific/Ponape': 'Pacific/Guadalcanal',
+        'Pacific/Rarotonga': 'Pacific/Honolulu',
+        'Pacific/Saipan': 'Pacific/Guam',
+        'Pacific/Samoa': 'Pacific/Midway',
+        'Pacific/Tahiti': 'Pacific/Honolulu',
+        'Pacific/Tarawa': 'Pacific/Majuro',
+        'Pacific/Truk': 'Pacific/Port_Moresby',
+        'Pacific/Wake': 'Pacific/Majuro',
+        'Pacific/Wallis': 'Pacific/Majuro',
+        'Pacific/Yap': 'Pacific/Port_Moresby',
+        'Poland': 'Europe/Warsaw',
+        'Portugal': 'Europe/Lisbon',
+        'ROK': 'Asia/Seoul',
+        'SST': 'Pacific/Guadalcanal',
+        'Singapore': 'Asia/Singapore',
+        'SystemV/AST4': 'America/La_Paz',
+        'SystemV/CST6': 'America/Regina',
+        'SystemV/EST5': 'America/Bogota',
+        'SystemV/HST10': 'Pacific/Honolulu',
+        'SystemV/MST7': 'America/Phoenix',
+        'Turkey': 'Europe/Istanbul',
+        'UCT': 'Etc/UTC',
+        'US/Alaska': 'America/Juneau',
+        'US/Arizona': 'America/Phoenix',
+        'US/Central': 'America/Chicago',
+        'US/East-Indiana': 'America/Indiana/Indianapolis',
+        'US/Eastern': 'America/New_York',
+        'US/Hawaii': 'Pacific/Honolulu',
+        'US/Indiana-Starke': 'America/Chicago',
+        'US/Michigan': 'America/New_York',
+        'US/Mountain': 'America/Denver',
+        'US/Pacific': 'America/Los_Angeles',
+        'US/Samoa': 'Pacific/Midway',
+        'UTC': 'Etc/UTC',
+        'Universal': 'Etc/UTC',
+        'VST': 'Asia/Bangkok',
+        'W-SU': 'Europe/Moscow',
+        'WET': 'Europe/Lisbon',
+        'Zulu': 'Etc/UTC'
+    },
+
+    // ServiceNow ID -> nearest PagerDuty zone, where PagerDuty has no exact equivalent (logged as a warning when used).
+    TZ_APPROXIMATE_ALIASES: {
+        'America/Adak': 'Pacific/Honolulu', // -10:00/-09:00 -> -10:00/-10:00
+        'America/Atka': 'Pacific/Honolulu', // -10:00/-09:00 -> -10:00/-10:00
+        'America/Havana': 'America/New_York', // -05:00/-04:00 -> -05:00/-04:00 (different DST dates)
+        'America/Miquelon': 'America/St_Johns', // -03:00/-02:00 -> -03:30/-02:30
+        'Antarctica/Troll': 'Europe/London', // Z/+02:00 -> Z/+01:00
+        'Asia/Beirut': 'Asia/Jerusalem', // +02:00/+03:00 -> +02:00/+03:00 (different DST dates)
+        'Asia/Gaza': 'Asia/Jerusalem', // +02:00/+03:00 -> +02:00/+03:00 (different DST dates)
+        'Asia/Hebron': 'Asia/Jerusalem', // +02:00/+03:00 -> +02:00/+03:00 (different DST dates)
+        'Australia/Eucla': 'Asia/Tokyo', // +08:45/+08:45 -> +09:00/+09:00
+        'Australia/LHI': 'Australia/Sydney', // +11:00/+10:30 -> +11:00/+10:00
+        'Australia/Lord_Howe': 'Australia/Sydney', // +11:00/+10:30 -> +11:00/+10:00
+        'Chile/EasterIsland': 'America/Mexico_City', // -05:00/-06:00 -> -06:00/-06:00
+        'Cuba': 'America/New_York', // -05:00/-04:00 -> -05:00/-04:00 (different DST dates)
+        'Etc/GMT+8': 'America/Los_Angeles', // -08:00/-08:00 -> -08:00/-07:00
+        'Etc/GMT+9': 'America/Juneau', // -09:00/-09:00 -> -09:00/-08:00
+        'Etc/GMT-14': 'Pacific/Chatham', // +14:00/+14:00 -> +13:45/+12:45
+        'Pacific/Easter': 'America/Mexico_City', // -05:00/-06:00 -> -06:00/-06:00
+        'Pacific/Gambier': 'America/Juneau', // -09:00/-09:00 -> -09:00/-08:00
+        'Pacific/Kiritimati': 'Pacific/Chatham', // +14:00/+14:00 -> +13:45/+12:45
+        'Pacific/Marquesas': 'Pacific/Honolulu', // -09:30/-09:30 -> -10:00/-10:00
+        'Pacific/Norfolk': 'Pacific/Fiji', // +12:00/+11:00 -> +12:00/+12:00
+        'Pacific/Pitcairn': 'America/Los_Angeles', // -08:00/-08:00 -> -08:00/-07:00
+        'SystemV/AST4ADT': 'America/Halifax', // -04:00/-03:00 -> -04:00/-03:00 (different DST dates)
+        'SystemV/CST6CDT': 'America/Chicago', // -06:00/-05:00 -> -06:00/-05:00 (different DST dates)
+        'SystemV/EST5EDT': 'America/New_York', // -05:00/-04:00 -> -05:00/-04:00 (different DST dates)
+        'SystemV/MST7MDT': 'America/Denver', // -07:00/-06:00 -> -07:00/-06:00 (different DST dates)
+        'SystemV/PST8': 'America/Los_Angeles', // -08:00/-08:00 -> -08:00/-07:00
+        'SystemV/PST8PDT': 'America/Los_Angeles', // -08:00/-07:00 -> -08:00/-07:00 (different DST dates)
+        'SystemV/YST9': 'America/Juneau', // -09:00/-09:00 -> -09:00/-08:00
+        'SystemV/YST9YDT': 'America/Juneau', // -09:00/-08:00 -> -09:00/-08:00 (different DST dates)
+        'US/Aleutian': 'Pacific/Honolulu' // -10:00/-09:00 -> -10:00/-10:00
+    },
+
+    // Every zone PagerDuty accepts, with its standard-time (non-DST) UTC offset in seconds -- the fallback for
+    // _localizedIso, and the list _canonicalizeTimeZone checks against.
+    STANDARD_UTC_OFFSET_SECONDS: {
+        'Africa/Algiers': 3600,
+        'Africa/Cairo': 7200,
+        'Africa/Casablanca': 0,
+        'Africa/Harare': 7200,
+        'Africa/Johannesburg': 7200,
+        'Africa/Monrovia': 0,
+        'Africa/Nairobi': 10800,
+        'America/Argentina/Buenos_Aires': -10800,
+        'America/Bogota': -18000,
+        'America/Caracas': -14400,
+        'America/Chicago': -21600,
+        'America/Chihuahua': -21600,
+        'America/Cuiaba': -14400,
+        'America/Denver': -25200,
+        'America/Edmonton': -25200,
+        'America/Godthab': -7200,
+        'America/Guatemala': -21600,
+        'America/Guyana': -14400,
+        'America/Halifax': -14400,
+        'America/Indiana/Indianapolis': -18000,
+        'America/Inuvik': -25200,
+        'America/Juneau': -32400,
+        'America/La_Paz': -14400,
+        'America/Lima': -18000,
+        'America/Los_Angeles': -28800,
+        'America/Mazatlan': -25200,
+        'America/Mexico_City': -21600,
+        'America/Monterrey': -21600,
+        'America/Montevideo': -10800,
+        'America/New_York': -18000,
+        'America/Phoenix': -25200,
+        'America/Puerto_Rico': -14400,
+        'America/Regina': -21600,
+        'America/Santiago': -14400,
+        'America/Sao_Paulo': -10800,
+        'America/St_Johns': -12600,
+        'America/Tijuana': -28800,
+        'America/Vancouver': -28800,
+        'America/Winnipeg': -21600,
+        'Asia/Almaty': 18000,
+        'Asia/Baghdad': 10800,
+        'Asia/Baku': 14400,
+        'Asia/Bangkok': 25200,
+        'Asia/Chongqing': 28800,
+        'Asia/Colombo': 19800,
+        'Asia/Dhaka': 21600,
+        'Asia/Hong_Kong': 28800,
+        'Asia/Irkutsk': 28800,
+        'Asia/Jakarta': 25200,
+        'Asia/Jerusalem': 7200,
+        'Asia/Kabul': 16200,
+        'Asia/Kamchatka': 43200,
+        'Asia/Karachi': 18000,
+        'Asia/Kathmandu': 20700,
+        'Asia/Kolkata': 19800,
+        'Asia/Krasnoyarsk': 25200,
+        'Asia/Kuala_Lumpur': 28800,
+        'Asia/Kuwait': 10800,
+        'Asia/Magadan': 39600,
+        'Asia/Muscat': 14400,
+        'Asia/Novosibirsk': 25200,
+        'Asia/Rangoon': 23400,
+        'Asia/Riyadh': 10800,
+        'Asia/Seoul': 32400,
+        'Asia/Shanghai': 28800,
+        'Asia/Singapore': 28800,
+        'Asia/Srednekolymsk': 39600,
+        'Asia/Taipei': 28800,
+        'Asia/Tashkent': 18000,
+        'Asia/Tbilisi': 14400,
+        'Asia/Tehran': 12600,
+        'Asia/Tokyo': 32400,
+        'Asia/Ulaanbaatar': 28800,
+        'Asia/Urumqi': 21600,
+        'Asia/Vladivostok': 36000,
+        'Asia/Yakutsk': 32400,
+        'Asia/Yekaterinburg': 18000,
+        'Asia/Yerevan': 14400,
+        'Atlantic/Azores': -3600,
+        'Atlantic/Cape_Verde': -3600,
+        'Atlantic/South_Georgia': -7200,
+        'Australia/Adelaide': 34200,
+        'Australia/Brisbane': 36000,
+        'Australia/Canberra': 36000,
+        'Australia/Darwin': 34200,
+        'Australia/Hobart': 36000,
+        'Australia/Melbourne': 36000,
+        'Australia/Perth': 28800,
+        'Australia/Sydney': 36000,
+        'Etc/GMT+12': -43200,
+        'Etc/UTC': 0,
+        'Europe/Amsterdam': 3600,
+        'Europe/Athens': 7200,
+        'Europe/Belgrade': 3600,
+        'Europe/Berlin': 3600,
+        'Europe/Bratislava': 3600,
+        'Europe/Brussels': 3600,
+        'Europe/Bucharest': 7200,
+        'Europe/Budapest': 3600,
+        'Europe/Copenhagen': 3600,
+        'Europe/Dublin': 0,
+        'Europe/Helsinki': 7200,
+        'Europe/Istanbul': 10800,
+        'Europe/Kaliningrad': 7200,
+        'Europe/Kiev': 7200,
+        'Europe/Lisbon': 0,
+        'Europe/Ljubljana': 3600,
+        'Europe/London': 0,
+        'Europe/Madrid': 3600,
+        'Europe/Minsk': 10800,
+        'Europe/Moscow': 10800,
+        'Europe/Paris': 3600,
+        'Europe/Prague': 3600,
+        'Europe/Riga': 7200,
+        'Europe/Rome': 3600,
+        'Europe/Samara': 14400,
+        'Europe/Sarajevo': 3600,
+        'Europe/Skopje': 3600,
+        'Europe/Sofia': 7200,
+        'Europe/Stockholm': 3600,
+        'Europe/Tallinn': 7200,
+        'Europe/Vienna': 3600,
+        'Europe/Vilnius': 7200,
+        'Europe/Volgograd': 10800,
+        'Europe/Warsaw': 3600,
+        'Europe/Zagreb': 3600,
+        'Europe/Zurich': 3600,
+        'Pacific/Apia': 46800,
+        'Pacific/Auckland': 43200,
+        'Pacific/Chatham': 45900,
+        'Pacific/Fakaofo': 46800,
+        'Pacific/Fiji': 43200,
+        'Pacific/Guadalcanal': 39600,
+        'Pacific/Guam': 36000,
+        'Pacific/Honolulu': -36000,
+        'Pacific/Majuro': 43200,
+        'Pacific/Midway': -39600,
+        'Pacific/Noumea': 39600,
+        'Pacific/Pago_Pago': -39600,
+        'Pacific/Port_Moresby': 36000,
+        'Pacific/Tongatapu': 46800
+    },
+    // END GENERATED TIME ZONE TABLES
 
     type: 'PagerDutySync'
 };
