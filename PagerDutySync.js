@@ -10,7 +10,7 @@ PagerDutySync.prototype = {
         // Confirmed live this matters: a stale/duplicate Script Include, or a
         // fix script run before an update was actually saved, can otherwise look
         // identical to a real fix failing -- see VERSION_LOGGED_AT below.
-        this.VERSION = 'v24.8-2026-11-24-levels-by-position-oncall-cleanup';
+        this.VERSION = 'v24.9-2026-12-09-in-progress-override-fix';
 
         // Which groups this port manages is data now, not code -- see isEnrolled()
         // and _enrolledGroupNames() below, which read the u_pagerduty_sync_group
@@ -3034,16 +3034,32 @@ PagerDutySync.prototype = {
     // on the next sync -- same "this sync owns the schedule" rule as the rotations.
     // Overrides that already ended are left alone (PagerDuty won't delete those, and
     // deleting one that is mid-flight only truncates it to now).
+    //
+    // "now" is read fresh here, not taken from the start of the sync: earlier steps of the
+    // same run (_deleteUpcomingOverridesOnRotations) cut in-progress overrides short, and
+    // their new end_time is later than a "now" taken before that. A stale "now" lists them
+    // as unfinished and tries to delete them again (see _v3DeleteIfPresent, code 4004).
+    //
+    // An override already in progress is matched without its start time: PagerDuty stores
+    // the time it was created, not the start sent (confirmed live: 22:38 sent, 00:38 stored),
+    // so the start from ServiceNow never matches it and it would be cut short and re-created
+    // on every sync.
+    //
+    // One failed delete is logged and skipped; it must not stop the creates below, which is
+    // how a single stale override used to cost the whole schedule its coverage.
     _reconcileOverrides: function(rest, scheduleId, scheduleName, desired, rotationIdByEventName, asOf) {
-        var nowIso = asOf.getValue().replace(' ', 'T') + 'Z';
+        var nowIso = new GlideDateTime().getValue().replace(' ', 'T') + 'Z';
         var untilIso = this._addSecondsToUtcIso(nowIso, 730 * 86400);
+        var overrideKey = function(rotationId, startIso, endIso, userId) {
+            return [rotationId, startIso <= nowIso ? 'in-progress' : startIso, endIso, userId].join('|');
+        };
         var wanted = {};
         var toCreate = [];
         for (var d = 0; d < desired.length; d++) {
             var rotationId = rotationIdByEventName[desired[d].eventName];
             if (!rotationId) continue;
             if (desired[d].endIso > untilIso) untilIso = this._addSecondsToUtcIso(desired[d].endIso, 86400);
-            var key = [rotationId, desired[d].startIso, desired[d].endIso, desired[d].userId].join('|');
+            var key = overrideKey(rotationId, desired[d].startIso, desired[d].endIso, desired[d].userId);
             wanted[key] = true;
             toCreate.push({key: key, body: {
                 start_time: desired[d].startIso, end_time: desired[d].endIso, rotation_id: rotationId,
@@ -3058,14 +3074,19 @@ PagerDutySync.prototype = {
         for (var x = 0; x < existingOverrides.length; x++) {
             var ov = existingOverrides[x];
             if (ov.end_time <= nowIso) continue; // already finished
-            var ovKey = [ov.rotation_id, ov.start_time, ov.end_time, ov.overriding_member ? ov.overriding_member.user_id : ''].join('|');
+            var ovKey = overrideKey(ov.rotation_id, ov.start_time, ov.end_time, ov.overriding_member ? ov.overriding_member.user_id : '');
             if (wanted.hasOwnProperty(ovKey) && !have.hasOwnProperty(ovKey)) {
                 have[ovKey] = true;
                 continue;
             }
             // An override orphaned by an earlier run's deleted rotation 404s here and
             // can never be removed; skip it rather than abort creating the real ones.
-            if (this._v3DeleteIfPresent(rest, 'v3/schedules/' + scheduleId + '/overrides/' + ov.id)) deleted++;
+            try {
+                if (this._v3DeleteIfPresent(rest, 'v3/schedules/' + scheduleId + '/overrides/' + ov.id)) deleted++;
+            } catch (deleteError) {
+                this._log('warn', 'PagerDutySync: could not delete override ' + ov.id + ' on "' + scheduleName + '" (' + deleteError +
+                    '); carrying on with the rest');
+            }
         }
 
         var bodies = [];
@@ -3092,9 +3113,27 @@ PagerDutySync.prototype = {
         var response = rest.deleteREST(endpoint);
         if (!response.haveError()) return true;
         if (response.getStatusCode() === 404) return false;
+        // Deleting an override that is in progress doesn't remove it: PagerDuty cuts its
+        // end_time to now. Deleting it a second time (it is still listed for a while, and
+        // a listing taken from an earlier "now" doesn't filter it out) gets 400 with code
+        // 4004 "Override Has Ended". Confirmed live (dev domain, 2026-12): treating that as
+        // a failure aborted override reconciliation before any override was re-created,
+        // so every other sync dropped the in-progress coverage (Global Unix CEC
+        // Operations, Dec 9: Maron's APAC cover lost, Jan Erich paged instead).
+        if (response.getStatusCode() === 400 && this._v3ErrorCode(response) === 4004) return false;
         this._log('error', 'PagerDutySync: v3 DELETE ' + endpoint + ' failed -- status ' + response.getStatusCode() +
             ', body: ' + response.getBody());
         throw new Error('v3 DELETE ' + endpoint + ' failed (status ' + response.getStatusCode() + '): ' + response.getBody());
+    },
+
+    // The numeric error.code from a v3 error body ({"error":{"code":4004,...}}), or null.
+    _v3ErrorCode: function(response) {
+        try {
+            var parsed = JSON.parse(response.getBody() || '{}');
+            return parsed && parsed.error && typeof parsed.error.code === 'number' ? parsed.error.code : null;
+        } catch (e) {
+            return null;
+        }
     },
 
     // Ends an active event at `nowIso` by PUTting it back with effective_until set,

@@ -321,6 +321,7 @@ Logs with *Source* is `PagerDutySync` (see [Finding a sync's log lines](#finding
 | Log: `x_pd_integration.sync_num_loops is "..."` | The property holds something other than a whole number from 0 to 9 | Fix the value; until then policies repeat 2 times |
 | Log: `event=ended_event_still_on_call ... rotation=<id>` | PagerDuty kept an event the sync had ended on call (a PagerDuty fault, seen on about 30% of ended events in testing). The sync deleted that rotation so nobody is paged from it | Nothing to do; that rotation's past shifts are gone from the PagerDuty schedule. See [Architecture notes](#architecture-notes) |
 | Someone is paged from a PagerDuty schedule at hours ServiceNow no longer gives them, and the schedule shows their event as ended | The same PagerDuty fault, left over from a version before 24.8 | Sync the group (24.8+ finds and deletes such rotations), or delete the rotation in PagerDuty |
+| Coverage ("Provide coverage") that is happening right now is missing in PagerDuty after a sync, and the next sync brings it back; log: `could not reconcile coverage overrides ... 4004 ... Override Has Ended` | Fixed in 24.9. Before that, a sync that deleted a rotation cut its in-progress override short, then tried to delete it again, got PagerDuty's 4004, and stopped before re-creating any override on that schedule | Upgrade to 24.9+. On an older version, syncing the group again restores it |
 | Log: `event=schedule_name_collision` | Two levels of one follow-the-sun policy would get the same schedule name (same role label); the later one gets ` (level N)` appended | Usually a roster named like another tier (e.g. a second "Primary"); rename it if the label is wrong |
 | Saving an enrollment row fails: "already enrolled" | The unique-group rule doing its job | Edit the existing row |
 | A manual sync logs `UNTRACKED (no lock, no history)` | The sync-state columns are missing | Same as the "missing column(s)" row |
@@ -725,6 +726,15 @@ sync (it survives the event delete/recreate), and removed when the span was dele
 - Only spans that haven't ended yet are synced; past ones are ignored (PagerDuty
   won't delete past overrides anyway, and deleting an in-flight one just truncates it
   to now, which the reconcile step ignores).
+- An override that is already in progress is stored by PagerDuty with the time it was
+  created as its start, not the start sent (confirmed live). The reconcile matches
+  in-progress overrides without their start, so they are kept rather than cut short
+  and re-created on every sync.
+- Deleting an override that was already cut short gets 400 / code 4004 "Override Has
+  Ended"; that counts as already gone. The reconcile reads its own "now" (earlier
+  steps of the same sync cut overrides short after the sync started), and a failed
+  delete is logged and skipped so it can't stop the creates. Before 24.9 that one
+  error aborted the reconcile, so every other sync dropped in-progress coverage.
 - **An override added by hand in PagerDuty on a synced schedule is removed on the
   next sync**, same "the sync owns this schedule" rule as its rotations.
 - The covering user must have a PagerDuty user with the same email; otherwise the span
